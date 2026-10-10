@@ -83,7 +83,11 @@ document.querySelectorAll(".order-btn").forEach(button=>button.addEventListener(
 closeModalButton.addEventListener("click",closeModal);modal.addEventListener("click",event=>{if(event.target===modal)closeModal()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))closeModal()});
 orderForm.addEventListener("submit",event=>{event.preventDefault();if(!orderForm.reportValidity())return;const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\n\nالاسم: "+customerName.value.trim()+"\nنوع الجهاز: "+customerDevice.value+"\nالباقة: "+planSelect.value+"\nمدة الاشتراك: "+durationSelect.value+"\n\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
-window.open(WHATSAPP_LINK,"_blank","noopener,noreferrer");
+const firstWhatsAppNumber="966541503558";
+const secondWhatsAppNumber="966541768572";
+const selectedNumber=window.confirm("إرسال الطلب إلى رقم واتساب الأول؟\\n\\nموافق: الرقم الأول\\nإلغاء: الرقم الثاني")?firstWhatsAppNumber:secondWhatsAppNumber;
+const whatsappUrl="https://wa.me/"+selectedNumber+"?text="+encodeURIComponent(message);
+window.open(whatsappUrl,"_blank","noopener,noreferrer");
 });
 </script>
 </body>
