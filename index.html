@@ -88,7 +88,7 @@ if(!orderForm.reportValidity())return;
 const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\n\nالاسم: "+customerName.value.trim()+"\nنوع الجهاز: "+customerDevice.value+"\nالباقة: "+planSelect.value+"\nمدة الاشتراك: "+durationSelect.value+"\n\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
 const pendingTab=window.open("about:blank","_blank");
 try{
-const response=await fetch("/.netlify/functions/next-whatsapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+const response=await fetch("https://gyadzfbfxayifwrpevuq.supabase.co/functions/v1/next-whatsapp",{method:"POST",headers:{"Content-Type":"application/json","apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5YWR6ZmJmeGF5aWZ3cnBldnVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTc1MDEsImV4cCI6MjEwNzEzMzUwMX0.mVPU8tIoaPCrkTYklRUGnCl0phAf-Hekf9Azdu-uVAU"},body:JSON.stringify({})});
 if(!response.ok)throw new Error("routing unavailable");
 const result=await response.json();
 if(!result.number)throw new Error("invalid routing response");
