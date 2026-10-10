@@ -97,6 +97,7 @@ if(pendingTab)pendingTab.location.replace(target);else window.location.assign(ta
 }catch(error){
 if(pendingTab)pendingTab.close();
 console.error("تعذر توجيه طلب واتساب:",error);
+alert("تعذر فتح واتساب الآن. تحقق من اتصال الإنترنت ثم أعد المحاولة. إذا استمرت المشكلة، تواصل مع دعم المتجر.");
 }
 });
 </script>
