@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(9,10,14,.92);backdrop-fi
 <div class="form-field"><label for="customerDevice">نوع الجهاز</label><select id="customerDevice" name="customerDevice" required><option value="">اختر نوع الجهاز</option><option>جوال أندرويد</option><option>آيفون</option><option>Apple TV</option><option>شاشة أندرويد</option><option>شاشة سامسونج</option><option>شاشة LG</option><option>جهاز Android TV</option><option>جهاز آخر</option></select></div>
 <div class="form-field"><label for="selectedPlan">الباقة</label><select id="selectedPlan" name="selectedPlan" required><option value="">اختر الباقة</option><option>SONIX الشاملة</option><option>SONIX مباريات فقط</option><option>إيجل 4K PRO مع Proxy</option><option>إيجل 4K PRO بدون Proxy</option><option>إيجل NORMAL مع ProxyPass</option><option>إيجل NORMAL بدون ProxyPass</option></select></div>
 <div class="form-field"><label for="selectedDuration">مدة الاشتراك</label><select id="selectedDuration" name="selectedDuration" required><option value="">اختر المدة</option><option>شهر</option><option>3 شهور</option><option>6 شهور</option><option>سنة</option></select></div>
-<button type="submit" class="btn modal-submit">إرسال الطلب عبر واتساب ↗</button><p class="form-note">ستفتح محادثة واتساب برسالة طلب جاهزة، ولن يتم الدفع داخل الموقع.</p></form></div></div>
+<div class="whatsapp-options" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn modal-submit" data-whatsapp-choice="first">واتساب الأول</button><button type="button" class="btn modal-submit" data-whatsapp-choice="second">واتساب الثاني</button></div><p class="form-note">ستفتح محادثة واتساب برسالة طلب جاهزة، ولن يتم الدفع داخل الموقع.</p></form></div></div>
 <script>
 /* رابط التواصل الرسمي لواتساب المتجر. */
 const WHATSAPP_LINK="https://wa.link/sportsiptv";
@@ -85,9 +85,17 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.class
 orderForm.addEventListener("submit",event=>{event.preventDefault();if(!orderForm.reportValidity())return;const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\n\nالاسم: "+customerName.value.trim()+"\nنوع الجهاز: "+customerDevice.value+"\nالباقة: "+planSelect.value+"\nمدة الاشتراك: "+durationSelect.value+"\n\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
 const firstWhatsAppNumber="966541503558";
 const secondWhatsAppNumber="966541768572";
-const selectedNumber=window.confirm("إرسال الطلب إلى رقم واتساب الأول؟\n\nموافق: الرقم الأول\nإلغاء: الرقم الثاني")?firstWhatsAppNumber:secondWhatsAppNumber;
-const whatsappUrl="https://wa.me/"+selectedNumber+"?text="+encodeURIComponent(message);
-window.open(whatsappUrl,"_blank","noopener,noreferrer");
+const whatsappUrlForNumber=number=>"https://wa.me/"+number+"?text="+encodeURIComponent(message);
+const pendingOrderMessage=message;
+modal.dataset.pendingOrderMessage=pendingOrderMessage;
+});
+document.querySelectorAll("[data-whatsapp-choice]").forEach(button=>button.addEventListener("click",()=>{
+if(!orderForm.reportValidity())return;
+const message=modal.dataset.pendingOrderMessage;
+if(!message)return;
+const number=button.dataset.whatsappChoice==="first"?"966541503558":"966541768572";
+window.open("https://wa.me/"+number+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+
 });
 </script>
 </body>
