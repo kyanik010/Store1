@@ -82,21 +82,12 @@ function closeModal(){modal.classList.remove("open");document.body.style.overflo
 document.querySelectorAll(".order-btn").forEach(button=>button.addEventListener("click",()=>openModal(button.dataset.plan)));
 closeModalButton.addEventListener("click",closeModal);modal.addEventListener("click",event=>{if(event.target===modal)closeModal()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))closeModal()});
-orderForm.addEventListener("submit",event=>{event.preventDefault();if(!orderForm.reportValidity())return;const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\n\nالاسم: "+customerName.value.trim()+"\nنوع الجهاز: "+customerDevice.value+"\nالباقة: "+planSelect.value+"\nمدة الاشتراك: "+durationSelect.value+"\n\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
-const firstWhatsAppNumber="966541503558";
-const secondWhatsAppNumber="966541768572";
-const whatsappUrlForNumber=number=>"https://wa.me/"+number+"?text="+encodeURIComponent(message);
-const pendingOrderMessage=message;
-modal.dataset.pendingOrderMessage=pendingOrderMessage;
-});
 document.querySelectorAll("[data-whatsapp-choice]").forEach(button=>button.addEventListener("click",()=>{
 if(!orderForm.reportValidity())return;
-const message=modal.dataset.pendingOrderMessage;
-if(!message)return;
+const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\\n\\nالاسم: "+customerName.value.trim()+"\\nنوع الجهاز: "+customerDevice.value+"\\nالباقة: "+planSelect.value+"\\nمدة الاشتراك: "+durationSelect.value+"\\n\\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
 const number=button.dataset.whatsappChoice==="first"?"966541503558":"966541768572";
 window.open("https://wa.me/"+number+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
-
-});
+}));
 </script>
 </body>
 </html>
