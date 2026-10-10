@@ -72,7 +72,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(9,10,14,.92);backdrop-fi
 <button type="submit" class="btn modal-submit">إرسال الطلب عبر واتساب ↗</button><p class="form-note">ستفتح محادثة واتساب برسالة طلب جاهزة، ولن يتم الدفع داخل الموقع.</p></form></div></div>
 <script>
 /* استبدل الرقم برقم واتساب المتجر مع رمز الدولة، أرقام فقط دون + أو مسافات. */
-const WHATSAPP_NUMBER="966500000000";
+const WHATSAPP_NUMBER="966541503558";
 document.getElementById("year").textContent=new Date().getFullYear();
 const filterButtons=document.querySelectorAll(".filter-btn"),planCards=document.querySelectorAll(".plan-card");
 filterButtons.forEach(button=>button.addEventListener("click",()=>{const filter=button.dataset.filter;filterButtons.forEach(item=>item.classList.remove("active"));button.classList.add("active");planCards.forEach(card=>card.hidden=!(filter==="all"||card.dataset.category===filter));}));
