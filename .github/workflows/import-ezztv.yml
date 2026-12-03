@@ -1,0 +1,63 @@
+name: Import EZzTV clone into preview branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ezztv-import-preview
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: eagle-store-static-hosting
+          fetch-depth: 0
+
+      - name: Validate uploaded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="incoming/ezztv.store-clone.zip"
+          test -f "$ARCHIVE" || { echo "::error::Upload the ZIP to $ARCHIVE first."; exit 1; }
+          unzip -t "$ARCHIVE"
+          unzip -Z1 "$ARCHIVE" > /tmp/zip-files.txt
+          if grep -E '(^/|(^|/)\.\.(/|$))' /tmp/zip-files.txt; then
+            echo "::error::Archive contains an unsafe path."
+            exit 1
+          fi
+          grep -qx 'index.html' /tmp/zip-files.txt || { echo "::error::Archive must contain index.html at its root."; exit 1; }
+
+      - name: Extract website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ezztv-site
+          unzip -oq incoming/ezztv.store-clone.zip -d /tmp/ezztv-site
+          test -s /tmp/ezztv-site/index.html
+          cp -a /tmp/ezztv-site/. .
+          rm -f incoming/ezztv.store-clone.zip
+          rmdir incoming 2>/dev/null || true
+          echo "Imported files:"
+          find assets -type f 2>/dev/null | wc -l
+          test -s index.html
+
+      - name: Commit imported design to preview branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Import EZzTV storefront design"
+          git push origin HEAD:eagle-store-static-hosting
