@@ -11,7 +11,6 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,rgba(164,118,30,.15),transparent 48%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.container{width:min(1120px,calc(100% - 32px));margin:auto}.gold{color:var(--gold)}
 header{position:sticky;top:0;z-index:20;background:rgba(9,10,14,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:23px;white-space:nowrap}.brand-logo{width:64px;height:64px;object-fit:contain;display:block;flex-shrink:0}.nav-links{display:flex;align-items:center;gap:22px;color:#d2d2d8;font-size:14px}.nav-links a:hover{color:var(--gold)}.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:800;transition:.2s ease}.nav-cta,.btn-gold{background:linear-gradient(135deg,var(--gold2),#d4a33d);color:#17120a}.nav-cta:hover,.btn-gold:hover{transform:translateY(-2px);filter:brightness(1.07)}.btn-outline{background:rgba(255,255,255,.04);color:white;border:1px solid var(--border)}.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
 .hero{padding:32px 0 38px;text-align:center}.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--border);background:rgba(232,189,87,.07);border-radius:999px;color:var(--gold2);font-size:13px;font-weight:700}.hero h1{margin:18px auto 12px;max-width:800px;font-size:clamp(30px,5vw,54px);line-height:1.35;letter-spacing:-.8px}.hero h1 span{color:var(--gold)}.hero-description{max-width:650px;margin:0 auto;color:var(--muted);font-size:16px}.hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:24px}
-/* الصورة العريضة الجديدة بدل البوسترات الثلاثة */
 .hero-banner{position:relative;isolation:isolate;overflow:hidden;width:100%;margin:34px auto 0;border:1px solid rgba(232,189,87,.38);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.4);background:#10131d;aspect-ratio:16/7;min-height:230px}
 .hero-banner img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center}
 .hero-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,6,10,.12),rgba(5,6,10,.03) 45%,rgba(5,6,10,.42)),linear-gradient(0deg,rgba(5,6,10,.72),transparent 40%)}
@@ -39,7 +38,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(9,10,14,.92);backdrop-fi
 <h1>ترفيه بلا حدود<br><span>في مكان واحد</span></h1>
 <p class="hero-description">قنواتك المفضلة، أقوى المباريات، ومكتبة الأفلام والمسلسلات. اختر الباقة المناسبة لك واستمتع بتجربة مشاهدة تناسبك.</p>
 <div class="hero-actions"><a href="#plans" class="btn btn-gold">📺 تصفح الباقات</a><a href="#how-to-order" class="btn btn-outline">كيف أشترك؟</a></div>
-<!-- صورة بانر المتجر -->
 <div class="hero-banner">
 <img src="saad-tv-banner.png" alt="Eagle Store: الرياضة والأفلام والترفيه" fetchpriority="high">
 <div class="banner-caption"><strong>كل الترفيه في مكان واحد</strong><span>رياضة • أفلام • مسلسلات</span></div>
@@ -71,8 +69,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(9,10,14,.92);backdrop-fi
 <div class="form-field"><label for="selectedDuration">مدة الاشتراك</label><select id="selectedDuration" name="selectedDuration" required><option value="">اختر المدة</option><option>شهر</option><option>3 شهور</option><option>6 شهور</option><option>سنة</option></select></div>
 <button type="submit" class="btn modal-submit">طلب عبر واتساب</button><p class="form-note">ستفتح محادثة واتساب برسالة طلب جاهزة، ولن يتم الدفع داخل الموقع.</p></form></div></div>
 <script>
-/* رابط التواصل الرسمي لواتساب المتجر. */
-const WHATSAPP_LINK="https://wa.link/sportsiptv";
+/* رقم واتساب الثابت لمتجر Eagle Store؛ لا حاجة إلى Supabase أو نظام تناوب. */
+const WHATSAPP_NUMBER="966548295936";
 document.getElementById("year").textContent=new Date().getFullYear();
 const filterButtons=document.querySelectorAll(".filter-btn"),planCards=document.querySelectorAll(".plan-card");
 filterButtons.forEach(button=>button.addEventListener("click",()=>{const filter=button.dataset.filter;filterButtons.forEach(item=>item.classList.remove("active"));button.classList.add("active");planCards.forEach(card=>card.hidden=!(filter==="all"||card.dataset.category===filter));}));
@@ -82,23 +80,13 @@ function closeModal(){modal.classList.remove("open");document.body.style.overflo
 document.querySelectorAll(".order-btn").forEach(button=>button.addEventListener("click",()=>openModal(button.dataset.plan)));
 closeModalButton.addEventListener("click",closeModal);modal.addEventListener("click",event=>{if(event.target===modal)closeModal()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))closeModal()});
-orderForm.addEventListener("submit",async event=>{
+orderForm.addEventListener("submit",event=>{
 event.preventDefault();
 if(!orderForm.reportValidity())return;
 const message="السلام عليكم، أرغب بطلب اشتراك من Eagle Store.\n\nالاسم: "+customerName.value.trim()+"\nنوع الجهاز: "+customerDevice.value+"\nالباقة: "+planSelect.value+"\nمدة الاشتراك: "+durationSelect.value+"\n\nأرجو تزويدي بتفاصيل إتمام الاشتراك.";
-const pendingTab=window.open("about:blank","_blank");
-try{
-const response=await fetch("https://gyadzfbfxayifwrpevuq.supabase.co/functions/v1/next-whatsapp",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_sOK57WGfBcTE75ArdZSmiQ_htG1tn-H"},body:JSON.stringify({})});
-if(!response.ok)throw new Error("routing unavailable");
-const result=await response.json();
-if(!result.number)throw new Error("invalid routing response");
-const target="https://wa.me/"+result.number+"?text="+encodeURIComponent(message);
-if(pendingTab)pendingTab.location.replace(target);else window.location.assign(target);
-}catch(error){
-if(pendingTab)pendingTab.close();
-console.error("تعذر توجيه طلب واتساب:",error);
-alert("تعذر فتح واتساب الآن. تحقق من اتصال الإنترنت ثم أعد المحاولة. إذا استمرت المشكلة، تواصل مع دعم المتجر.");
-}
+const target="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+const whatsappTab=window.open(target,"_blank");
+if(!whatsappTab)window.location.assign(target);
 });
 </script>
 </body>
