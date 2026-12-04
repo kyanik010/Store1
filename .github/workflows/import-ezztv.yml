@@ -20,12 +20,19 @@ jobs:
           ref: eagle-store-static-hosting
           fetch-depth: 0
 
-      - name: Validate uploaded archive
+      - name: Locate and validate uploaded archive
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="incoming/ezztv.store-clone.zip"
-          test -f "$ARCHIVE" || { echo "::error::Upload the ZIP to $ARCHIVE first."; exit 1; }
+          if [ -f "incoming/ezztv.store-clone.zip" ]; then
+            ARCHIVE="incoming/ezztv.store-clone.zip"
+          elif [ -f "ezztv.store-clone.zip" ]; then
+            ARCHIVE="ezztv.store-clone.zip"
+          else
+            echo "::error::Upload ezztv.store-clone.zip to the repository root or incoming/ folder."
+            exit 1
+          fi
+          echo "ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
           unzip -t "$ARCHIVE"
           unzip -Z1 "$ARCHIVE" > /tmp/zip-files.txt
           if grep -E '(^/|(^|/)\.\.(/|$))' /tmp/zip-files.txt; then
@@ -39,13 +46,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/ezztv-site
-          unzip -oq incoming/ezztv.store-clone.zip -d /tmp/ezztv-site
+          unzip -oq "$ARCHIVE" -d /tmp/ezztv-site
           test -s /tmp/ezztv-site/index.html
           cp -a /tmp/ezztv-site/. .
-          rm -f incoming/ezztv.store-clone.zip
-          rmdir incoming 2>/dev/null || true
+          rm -f "$ARCHIVE"
           echo "Imported files:"
-          find assets -type f 2>/dev/null | wc -l
+          find . -type f | wc -l
           test -s index.html
 
       - name: Commit imported design to preview branch
