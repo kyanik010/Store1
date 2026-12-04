@@ -1,0 +1,13 @@
+{
+  "site": "https://www.ezztv.store/",
+  "mode": "single",
+  "startedAt": "2026-12-03T23:29:56.554Z",
+  "completedAt": "2026-12-03T23:37:58.394Z",
+  "pagesDiscovered": 1,
+  "pagesDownloaded": 1,
+  "pagesSkipped": 0,
+  "assetsDownloaded": 83,
+  "assetsMissing": 9,
+  "bytes": 22619115,
+  "errors": 9
+}
