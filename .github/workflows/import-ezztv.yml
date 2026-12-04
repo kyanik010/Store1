@@ -1,6 +1,9 @@
 name: Import EZzTV clone into preview branch
 
 on:
+  push:
+    branches:
+      - eagle-store-static-hosting
   workflow_dispatch:
 
 permissions:
