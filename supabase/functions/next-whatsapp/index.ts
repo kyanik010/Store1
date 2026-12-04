@@ -1,7 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const allowedOrigins = new Set([
+  "https://sadtv-store.netlify.app",
+  "https://kyanik010.github.io"
+]);
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://sadtv-store.netlify.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Vary": "Origin",
@@ -11,10 +15,17 @@ const corsHeaders = {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
+  const allowedOrigin = allowedOrigins.has(origin) ? origin : "https://sadtv-store.netlify.app";
   const headers = {
     ...corsHeaders,
-    "Access-Control-Allow-Origin": origin === "https://sadtv-store.netlify.app" ? origin : "https://sadtv-store.netlify.app"
+    "Access-Control-Allow-Origin": allowedOrigin
   };
+
+  if (origin && !allowedOrigins.has(origin)) {
+    return new Response(JSON.stringify({ error: "origin_not_allowed" }), {
+      status: 403, headers
+    });
+  }
 
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers });
@@ -22,11 +33,6 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "method_not_allowed" }), {
       status: 405, headers
-    });
-  }
-  if (origin && origin !== "https://sadtv-store.netlify.app") {
-    return new Response(JSON.stringify({ error: "origin_not_allowed" }), {
-      status: 403, headers
     });
   }
 
