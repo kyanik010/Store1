@@ -48,7 +48,7 @@
     {
       id: '60',
       sku: 'SONIX-NEO-1M',
-      title: 'اشتراك نيو شهر',
+      title: 'اشتراك SONIX شهر',
       duration: 'شهر واحد',
       serverKey: 'neo',
       serverName: 'اشتراك sonix',
@@ -62,7 +62,7 @@
     {
       id: '52',
       sku: 'SONIX-NEO-3M',
-      title: 'اشتراك نيو 3 اشهور',
+      title: 'اشتراك SONIX 3 اشهور',
       duration: '3 أشهر',
       serverKey: 'neo',
       serverName: 'اشتراك sonix',
@@ -76,7 +76,7 @@
     {
       id: '53',
       sku: 'SONIX-NEO-6M',
-      title: 'اشتراك نيو 6 اشهور',
+      title: 'اشتراك SONIX 6 اشهور',
       duration: '6 أشهر',
       serverKey: 'neo',
       serverName: 'اشتراك sonix',
@@ -90,7 +90,7 @@
     {
       id: '54',
       sku: 'SONIX-NEO-12M',
-      title: 'اشتراك نيو سنة - كامل',
+      title: 'اشتراك SONIX سنة - كامل',
       duration: 'سنة كاملة',
       serverKey: 'neo',
       serverName: 'اشتراك sonix',
