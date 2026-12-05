@@ -635,7 +635,7 @@
       emptyMsg.style.textAlign = 'center';
       emptyMsg.innerHTML =
         '<h3>لا توجد اشتراكات مطابقة للبحث</h3>' +
-        '<p>جرّب البحث باسم السيرفر (نيو، فولتشر، 4KLike، فالكون، Xline) أو استعرض جميع الاشتراكات المتاحة.</p>' +
+        '<p>جرّب البحث باسم السيرفر (SONIX، فولتشر، 4KLike، فالكون، Xline) أو استعرض جميع الاشتراكات المتاحة.</p>' +
         '<a href="products.html" class="sonix-button" style="margin-top:8px;">عرض كل الاشتراكات</a>';
       grid.appendChild(emptyMsg);
     }
