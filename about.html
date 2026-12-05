@@ -90,7 +90,7 @@
                 },
                 "potentialAction": {
                     "@type": "SearchAction",
-                    "target": "https://www.ezztv.store/search?q={search_term_string}",
+                    "target": "https://store1-gules.vercel.app/search?q={search_term_string}",
                     "query-input": "required name=search_term_string"
                 },
                 "inLanguage": "ar"
@@ -125,7 +125,7 @@
     }
     @font-face {
         font-family: 'The Year of Handicrafts';
-        src: url('https://www.ezztv.store/fonts/theyearofhandicrafts/theyearofhandicrafts-semibold.otf') format('opentype'),
+        src: url('https://store1-gules.vercel.app/fonts/theyearofhandicrafts/theyearofhandicrafts-semibold.otf') format('opentype'),
              url('../assets/fonts/theyearofhandicrafts-semibold.otf') format('opentype');
         font-weight: 600;
         font-style: normal;
@@ -133,7 +133,7 @@
     }
     @font-face {
         font-family: 'The Year of Handicrafts';
-        src: url('https://www.ezztv.store/fonts/theyearofhandicrafts/theyearofhandicrafts-regular.otf') format('opentype'),
+        src: url('https://store1-gules.vercel.app/fonts/theyearofhandicrafts/theyearofhandicrafts-regular.otf') format('opentype'),
              url('../assets/fonts/theyearofhandicrafts-regular.otf') format('opentype');
         font-weight: 400;
         font-style: normal;
@@ -149,7 +149,7 @@
     }
     @font-face {
         font-family: 'theyearofhandicrafts';
-        src: url('https://www.ezztv.store/fonts/theyearofhandicrafts/theyearofhandicrafts-semibold.otf') format('opentype'),
+        src: url('https://store1-gules.vercel.app/fonts/theyearofhandicrafts/theyearofhandicrafts-semibold.otf') format('opentype'),
              url('../assets/fonts/theyearofhandicrafts-semibold.otf') format('opentype');
         font-weight: 600;
         font-style: normal;
@@ -157,7 +157,7 @@
     }
     @font-face {
         font-family: 'theyearofhandicrafts';
-        src: url('https://www.ezztv.store/fonts/theyearofhandicrafts/theyearofhandicrafts-regular.otf') format('opentype'),
+        src: url('https://store1-gules.vercel.app/fonts/theyearofhandicrafts/theyearofhandicrafts-regular.otf') format('opentype'),
              url('../assets/fonts/theyearofhandicrafts-regular.otf') format('opentype');
         font-weight: 400;
         font-style: normal;
@@ -5384,7 +5384,7 @@
                 
                 <div class="nav-side-left">
                     
-                    <a href="https://www.ezztv.store/account" class="nav-account-btn" title="حسابي (الملف الشخصي)">
+                    <a href="https://store1-gules.vercel.app/account" class="nav-account-btn" title="حسابي (الملف الشخصي)">
                         <i class="far fa-user"></i>
                     </a>
 
@@ -5412,7 +5412,7 @@
             
             <div class="nav-search-dropdown-bar" id="navSearchDropdown">
                 <div class="container">
-                    <form action="https://www.ezztv.store/search" method="GET" class="dropdown-search-form">
+                    <form action="https://store1-gules.vercel.app/search" method="GET" class="dropdown-search-form">
                         <div class="dropdown-search-input-wrap">
                             <button type="submit" class="dropdown-search-submit" title="بحث">
                                 <i class="fas fa-search"></i>
@@ -5723,7 +5723,7 @@
 
     
     
-    <a href="https://www.ezztv.store/account/referrals" class="ezz-ref-float-btn" id="ezzRefToggleBtn" title="برنامج الإحالة والمكافآت">
+    <a href="https://store1-gules.vercel.app/account/referrals" class="ezz-ref-float-btn" id="ezzRefToggleBtn" title="برنامج الإحالة والمكافآت">
         <div class="ezz-ref-pulse-ring"></div>
         <i class="fas fa-gift"></i>
         <span class="ezz-ref-float-badge">المكافأة ✨</span>
@@ -5939,7 +5939,7 @@
     }
 
     function refreshCartDrawer() {
-        fetch('https://www.ezztv.store/cart/drawer', {
+        fetch('https://store1-gules.vercel.app/cart/drawer', {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
         .then(r => r.json())
@@ -6010,7 +6010,7 @@
         const btn = document.getElementById('drawerCouponSubmitBtn');
         if (btn) { btn.disabled = true; btn.textContent = '...'; }
 
-        fetch('https://www.ezztv.store/cart/coupon', {
+        fetch('https://store1-gules.vercel.app/cart/coupon', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -6042,7 +6042,7 @@
         const input = document.getElementById('drawerCouponInput');
         if (input) input.value = code;
 
-        fetch('https://www.ezztv.store/cart/coupon', {
+        fetch('https://store1-gules.vercel.app/cart/coupon', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -6066,7 +6066,7 @@
     }
 
     function removeCartDrawerCoupon() {
-        fetch('https://www.ezztv.store/cart/coupon/remove', {
+        fetch('https://store1-gules.vercel.app/cart/coupon/remove', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': 'HkRJvAtqBg5rgxRN95DHqlMks12Es9xTIMh3G600',
@@ -6353,7 +6353,7 @@
 
         try {
             const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            const res = await fetch("https://www.ezztv.store/ai-chat/message", {
+            const res = await fetch("https://store1-gules.vercel.app/ai-chat/message", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -6726,7 +6726,7 @@ window.EzzFirebase = {
                 }).then(function(token) {
                     console.log('FCM Device Token:', token);
                     // Store token via AJAX if customer is logged in
-                    fetch('https://www.ezztv.store/account/save-fcm-token', {
+                    fetch('https://store1-gules.vercel.app/account/save-fcm-token', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
