@@ -655,9 +655,9 @@
         display: block;
     }
     .store-navbar .brand-main-logo {
-        height: 140px;
-        max-height: 148px;
-        max-width: 420px;
+        height: 100px;
+        max-height: 106px;
+        max-width: 340px;
     }
 
     .store-brand:hover .brand-main-logo { 
@@ -704,9 +704,9 @@
             padding-left: 12px !important;
         }
         .store-navbar .brand-main-logo {
-            height: 95px;
-            max-height: 103px;
-            max-width: 300px;
+            height: 76px;
+            max-height: 82px;
+            max-width: 260px;
         }
         .nav-hamburger-toggle-btn {
             width: 38px;
