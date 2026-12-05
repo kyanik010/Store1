@@ -56,6 +56,13 @@
     return (Number(n) || 0).toFixed(2);
   }
 
+  function getCatalogItem(id) {
+    if (window.SONIX_CATALOG && typeof window.SONIX_CATALOG.getById === 'function') {
+      return window.SONIX_CATALOG.getById(id);
+    }
+    return null;
+  }
+
   function loadCart() {
     try {
       var raw = localStorage.getItem(CART_KEY);
@@ -117,7 +124,9 @@
     var lines = ['السلام عليكم، أرغب بإتمام الطلب التالي من متجر SONIX:'];
     items.forEach(function (it, idx) {
       var lineTotal = formatMoney(it.price * it.qty);
-      lines.push((idx + 1) + '. ' + it.title + ' × ' + it.qty + ' = ' + lineTotal + ' ر.س');
+      var meta = [it.server, it.duration].filter(Boolean).join(' • ');
+      var label = meta ? (it.title + ' (' + meta + ')') : it.title;
+      lines.push((idx + 1) + '. ' + label + ' × ' + it.qty + ' = ' + lineTotal + ' ر.س');
     });
     lines.push('المجموع الفرعي: ' + formatMoney(subtotal) + ' ر.س');
     if (coupon && discount > 0) {
@@ -138,9 +147,6 @@
           '<div class="cart-drawer-empty-icon"><i class="fas fa-shopping-basket"></i></div>' +
           '<div class="cart-drawer-empty-title">سلة المشتريات فارغة</div>' +
           '<div class="cart-drawer-empty-desc">تصفح اشتراكات السيرفرات وأضف الباقة المناسبة لك</div>' +
-          '<a href="' + escapeHtml(productsHref) + '" onclick="closeCartDrawer()" class="cart-drawer-empty-btn">' +
-            '<i class="fas fa-shopping-bag"></i> <span>تصفح الاشتراكات</span>' +
-          '</a>' +
         '</div>'
       );
     }
@@ -157,6 +163,10 @@
         : '';
       var itemUrl = it.url ? resolveAsset(it.url) : productsHref;
       var idAttr = escapeHtml(it.id);
+      var metaParts = [it.server, it.duration].filter(Boolean);
+      var metaHtml = metaParts.length
+        ? '<div class="cart-drawer-item-meta" style="font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">' + escapeHtml(metaParts.join(' • ')) + '</div>'
+        : '';
 
       return (
         '<div class="cart-drawer-item-row">' +
@@ -165,6 +175,7 @@
           '</a>' +
           '<div class="cart-drawer-item-details">' +
             '<div class="cart-drawer-item-title">' + escapeHtml(it.title) + '</div>' +
+            metaHtml +
             '<div class="cart-drawer-item-price-row">' +
               '<span class="cart-drawer-item-price">' + formatMoney(unit * qty) + ' ر.س</span>' +
               origHtml +
@@ -409,65 +420,119 @@
     window.refreshCartDrawer();
   };
 
-  window.ajaxAddToCart = function (formEl, btn) {
-    if (!formEl) return;
-    var card = formEl.closest('.creative-prod-card');
-    var dataId = formEl.getAttribute('data-product-id');
-    var action = formEl.getAttribute('action') || '';
-    var idMatch = action.match(/(?:\/cart\/add\/|#cart-add-)([^/?#]+)/);
-    var titleEl = card ? card.querySelector('.creative-prod-title') : null;
-    var priceEl = card ? card.querySelector('.prod-current-price') : null;
-    var oldPriceEl = card ? card.querySelector('.prod-old-price') : null;
-    var imgEl = card ? card.querySelector('.creative-prod-thumb img') : null;
-
-    var title = titleEl ? titleEl.textContent.trim() : 'اشتراك IPTV';
-    var id = dataId || (idMatch ? idMatch[1] : title);
-    var price = priceEl ? parseNumber(priceEl.textContent) : 0;
-    var oldPrice = oldPriceEl ? parseNumber(oldPriceEl.textContent) : 0;
-    var image = imgEl ? normalizeRootPath(imgEl.getAttribute('src') || '') : 'assets/images/brands/sonix-logo.png';
-    var url = titleEl ? (titleEl.getAttribute('href') || '') : '';
-    if (url && !/^https?:\/\//i.test(url)) url = normalizeRootPath(url);
-
+  function commitCartAdd(product, btn) {
     var items = loadCart();
+    var targetId = String(product.id);
     var existing = null;
     for (var i = 0; i < items.length; i++) {
-      if (String(items[i].id) === String(id)) {
+      if (String(items[i].id) === targetId) {
         existing = items[i];
         break;
       }
     }
     if (existing) {
       existing.qty += 1;
-      existing.price = price || existing.price;
-      existing.title = title;
-      existing.image = image;
+      existing.price = product.price || existing.price;
+      existing.oldPrice = product.oldPrice || existing.oldPrice || null;
+      existing.title = product.title || existing.title;
+      existing.duration = product.duration || existing.duration || '';
+      existing.server = product.server || existing.server || '';
+      existing.category = product.category || existing.category || '';
+      existing.image = product.image || existing.image;
+      existing.url = product.url || existing.url;
     } else {
       items.push({
-        id: String(id),
-        title: title,
-        price: price,
-        oldPrice: oldPrice || null,
-        image: image,
-        url: url,
+        id: targetId,
+        title: product.title,
+        duration: product.duration || '',
+        server: product.server || '',
+        category: product.category || '',
+        price: Number(product.price) || 0,
+        oldPrice: product.oldPrice ? Number(product.oldPrice) : null,
+        image: product.image || 'assets/images/brands/sonix-logo.png',
+        url: product.url || '',
         qty: 1
       });
     }
+
     saveCart(items);
     window.refreshCartDrawer();
     window.showCartHint();
-    window.showStoreToast('تمت إضافة "' + title + '" إلى السلة');
+    window.showStoreToast('تمت إضافة "' + product.title + '" إلى السلة');
 
     if (btn) {
-      var origHTML = btn.innerHTML;
+      var origHTML = btn.getAttribute('data-orig-html') || btn.innerHTML;
+      btn.setAttribute('data-orig-html', origHTML);
       btn.disabled = true;
       btn.innerHTML = '<i class="fas fa-check"></i> <span>تمت الإضافة!</span>';
-      btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
-      setTimeout(function () {
+      btn.style.setProperty('background', 'linear-gradient(135deg,#22c55e,#16a34a)', 'important');
+      clearTimeout(btn._addedTimer);
+      btn._addedTimer = setTimeout(function () {
         btn.innerHTML = origHTML;
-        btn.style.background = '';
+        btn.style.removeProperty('background');
         btn.disabled = false;
       }, 2000);
     }
+  }
+
+  window.addProductToCartFromEl = function (el, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    if (!el) return;
+    var id = el.getAttribute('data-product-id') || '';
+    var catItem = getCatalogItem(id);
+    var priceAttr = el.getAttribute('data-price');
+    var oldPriceAttr = el.getAttribute('data-old-price');
+    var product = {
+      id: id || (catItem ? catItem.id : ''),
+      title: el.getAttribute('data-title') || (catItem ? catItem.title : 'اشتراك IPTV'),
+      duration: el.getAttribute('data-duration') || (catItem ? catItem.duration : ''),
+      server: el.getAttribute('data-server') || (catItem ? catItem.serverName : ''),
+      category: el.getAttribute('data-category') || (catItem ? catItem.categoryLabel : ''),
+      price: priceAttr ? parseNumber(priceAttr) : (catItem ? catItem.price : 0),
+      oldPrice: oldPriceAttr ? parseNumber(oldPriceAttr) : (catItem ? catItem.oldPrice : null),
+      image: normalizeRootPath(el.getAttribute('data-image') || (catItem ? catItem.image : 'assets/images/brands/sonix-logo.png')),
+      url: normalizeRootPath(el.getAttribute('data-url') || (catItem ? catItem.url : ''))
+    };
+    if (!product.id) product.id = product.title;
+    commitCartAdd(product, el);
+  };
+
+  window.ajaxAddToCart = function (formEl, btn) {
+    if (!formEl) return;
+    var card = formEl.closest('.creative-prod-card');
+    var dataId = formEl.getAttribute('data-product-id');
+    var action = formEl.getAttribute('action') || '';
+    var idMatch = action.match(/(?:\/cart\/add\/|#cart-add-)([^/?#]+)/);
+    var id = dataId || (idMatch ? idMatch[1] : '');
+    var catItem = getCatalogItem(id);
+
+    var titleEl = card ? card.querySelector('.creative-prod-title') : null;
+    var priceEl = card ? card.querySelector('.prod-current-price') : null;
+    var oldPriceEl = card ? card.querySelector('.prod-old-price') : null;
+    var imgEl = card ? card.querySelector('.creative-prod-thumb img') : null;
+
+    var title = titleEl ? titleEl.textContent.trim() : (catItem ? catItem.title : 'اشتراك IPTV');
+    if (!id) id = title;
+    var price = priceEl ? parseNumber(priceEl.textContent) : (catItem ? catItem.price : 0);
+    var oldPrice = oldPriceEl ? parseNumber(oldPriceEl.textContent) : (catItem ? catItem.oldPrice : 0);
+    var image = imgEl ? normalizeRootPath(imgEl.getAttribute('src') || '') : (catItem ? catItem.image : 'assets/images/brands/sonix-logo.png');
+    var url = titleEl ? (titleEl.getAttribute('href') || '') : (catItem ? catItem.url : '');
+    if (url && !/^https?:\/\//i.test(url)) url = normalizeRootPath(url);
+
+    commitCartAdd({
+      id: id,
+      title: title,
+      duration: formEl.getAttribute('data-duration') || (catItem ? catItem.duration : ''),
+      server: formEl.getAttribute('data-server') || (catItem ? catItem.serverName : ''),
+      category: formEl.getAttribute('data-category') || (catItem ? catItem.categoryLabel : ''),
+      price: price,
+      oldPrice: oldPrice || null,
+      image: image,
+      url: url
+    }, btn);
   };
 
   function setupProductsFiltering() {
@@ -504,16 +569,26 @@
     var visibleCount = 0;
 
     cards.forEach(function (card) {
+      var cardServer = (card.getAttribute('data-server') || '').toLowerCase();
+      var cardCats = (card.getAttribute('data-categories') || 'android,apple,smart-tv').toLowerCase().split(',');
       var text = normalizeArabic(card.textContent || '');
       var link = card.querySelector('a');
       var href = normalizeArabic(link ? link.getAttribute('href') || '' : '');
       var haystack = text + ' ' + href;
       var match = true;
 
-      if (server && serverAliases[server]) {
-        match = serverAliases[server].some(function (alias) {
-          return haystack.indexOf(normalizeArabic(alias)) !== -1;
-        });
+      if (server) {
+        if (cardServer) {
+          match = cardServer === server;
+        } else if (serverAliases[server]) {
+          match = serverAliases[server].some(function (alias) {
+            return haystack.indexOf(normalizeArabic(alias)) !== -1;
+          });
+        }
+      }
+
+      if (match && category) {
+        match = cardCats.indexOf(category) !== -1;
       }
 
       if (match && q) {
