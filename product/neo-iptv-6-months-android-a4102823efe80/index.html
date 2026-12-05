@@ -6111,76 +6111,7 @@
     
     
     
-    <div class="ezz-live-chat-window" id="ezzLiveChatWindow" aria-hidden="true">
-        
-        <div class="ezz-live-chat-header">
-            <div class="ezz-live-chat-header-info">
-                <div class="ezz-live-chat-avatar">
-                    <i class="fas fa-headset"></i>
-                    <span class="ezz-live-chat-avatar-status"></span>
-                </div>
-                <div class="ezz-live-chat-title-wrap">
-                    <h4>فريق الدعم الفني — SONIX</h4>
-                    <div class="ezz-live-chat-status">متصل للرد الفوري ⚡ (خلال دقيقة)</div>
-                </div>
-            </div>
-            <div class="ezz-live-chat-header-actions">
-                <button class="ezz-live-chat-btn-action" onclick="toggleEzzLiveChatSound()" id="customerChatSoundBtn" title="كتم / تفعيل الصوت">
-                    <i class="fas fa-volume-up" id="customerSoundIcon"></i>
-                </button>
-                <button class="ezz-live-chat-btn-action" onclick="toggleEzzLiveChat()" title="إغلاق">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        </div>
-
-        
-        <div class="ezz-live-chat-guest-bar" id="ezzLiveChatGuestBar" style="display:none;">
-            <div class="ezz-guest-title"><i class="fas fa-user-shield text-warning"></i> مرحباً بك! يرجى كتابة اسمك ورقم هاتفك للتواصل:</div>
-            <div class="ezz-guest-inputs">
-                <input type="text" id="ezzGuestName" placeholder="الاسم الكريم..." maxlength="40" autocomplete="name" onkeydown="if(event.key === 'Enter') saveGuestProfile()">
-                <input type="tel" id="ezzGuestPhone" placeholder="رقم الجوال..." maxlength="20" autocomplete="tel" onkeydown="if(event.key === 'Enter') saveGuestProfile()">
-                <button type="button" onclick="saveGuestProfile()"><i class="fas fa-check"></i> تأكيد</button>
-            </div>
-        </div>
-
-        
-        <div class="ezz-live-chat-messages" id="ezzLiveChatMessages">
-            
-            <div class="ezz-chat-welcome-box">
-                <div class="ezz-chat-welcome-icon"><i class="fas fa-shield-alt"></i></div>
-                <div class="ezz-chat-welcome-title">أهلاً بك في الدعم المباشر لSONIX! 👋</div>
-                <div class="ezz-chat-welcome-desc">فريقنا متواجد لخدمتك والإجابة على أي استفسار حول باقات القنوات والاشتراكات وطرق الدفع وتفعيل حسابك فوراً.</div>
-            </div>
-
-            
-            <div class="ezz-chat-chips-container" id="ezzLiveChatChips">
-                <span class="ezz-chat-chip" onclick="sendQuickChatMessage('استفسار عن تفعيل اشتراك ⚡')">⚡ استفسار عن تفعيل اشتراك</span>
-                <span class="ezz-chat-chip" onclick="sendQuickChatMessage('استفسار عن أفضل سيرفر للمباريات ⚽')">⚽ أفضل سيرفر للمباريات</span>
-                <span class="ezz-chat-chip" onclick="sendQuickChatMessage('أريد تجربة مجانية قبل الشراء 📺')">📺 طلب تجربة سيرفر</span>
-                <span class="ezz-chat-chip" onclick="sendQuickChatMessage('مشكلة في الدفع أو إتمام الطلب 💳')">💳 مشكلة في الدفع</span>
-            </div>
-
-            <div id="ezzLiveMessagesList" style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-                
-            </div>
-        </div>
-
-        
-        <div class="ezz-live-chat-footer">
-            <form class="ezz-live-chat-input-form" id="ezzLiveChatForm" onsubmit="handleCustomerLiveChatSubmit(event)">
-                <input type="text"
-                       class="ezz-live-chat-input"
-                       id="ezzLiveChatInput"
-                       placeholder="اكتب رسالتك للدعم الفني هنا..."
-                       autocomplete="off"
-                       maxlength="800">
-                <button type="submit" class="ezz-live-chat-send-btn" id="ezzLiveChatSendBtn" title="إرسال">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
-            </form>
-        </div>
-    </div>
+    
 
     
     <script src="../../assets/js/aos.js"></script>
