@@ -2159,63 +2159,64 @@
 }
 
 
-/* Compact subscriber notice below the home-page FAQ */
+/* Centered, high-visibility subscriber notice below the home-page FAQ */
 .faq-contact-callout {
-    width: min(100%, 620px);
-    min-height: 74px;
-    margin: 26px auto 0;
-    padding: 14px 18px;
+    width: min(100%, 440px);
+    min-height: 132px;
+    margin: 28px auto 0;
+    padding: 20px 24px;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 14px;
+    justify-content: center;
+    gap: 11px;
     box-sizing: border-box;
     color: #FFFFFF;
+    text-align: center;
     text-decoration: none;
-    border: 1px solid rgba(245, 158, 11, 0.38);
-    border-radius: 17px;
-    background: linear-gradient(115deg, #050F37 0%, #14285F 100%);
-    box-shadow: 0 8px 24px rgba(5, 15, 55, 0.13);
+    border: 2px solid #F5B82E;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #07143F 0%, #172E68 100%);
+    box-shadow: 0 8px 26px rgba(5, 15, 55, 0.2), 0 0 0 5px rgba(245, 158, 11, 0.09);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .faq-contact-callout:hover {
     color: #FFFFFF;
     text-decoration: none;
     transform: translateY(-3px);
-    border-color: #F59E0B;
-    box-shadow: 0 13px 30px rgba(5, 15, 55, 0.2);
+    border-color: #FFD66B;
+    box-shadow: 0 13px 32px rgba(5, 15, 55, 0.25), 0 0 0 7px rgba(245, 158, 11, 0.13);
 }
 .faq-contact-callout-icon {
-    width: 43px;
-    height: 43px;
-    flex: 0 0 43px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
     display: grid;
     place-items: center;
-    border-radius: 13px;
-    color: #FCD34D;
-    background: rgba(245, 158, 11, 0.16);
-    font-size: 18px;
+    border-radius: 15px;
+    color: #07143F;
+    background: linear-gradient(145deg, #FFE08A, #F5B82E);
+    font-size: 21px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
 }
 .faq-contact-callout-copy {
     min-width: 0;
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
 }
 .faq-contact-callout-copy strong {
     color: #FFFFFF;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 900;
-}
-.faq-contact-callout-copy small {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.5;
+    text-align: center;
 }
 .faq-contact-callout-arrow {
-    flex: 0 0 auto;
-    color: #FCD34D;
-    font-size: 16px;
+    color: #FFD66B;
+    font-size: 17px;
+    line-height: 1;
     transition: transform 0.25s ease;
 }
 .faq-contact-callout:hover .faq-contact-callout-arrow {
@@ -2223,10 +2224,11 @@
 }
 @media (max-width: 480px) {
     .faq-contact-callout {
-        gap: 11px;
-        padding: 12px 13px;
-        border-radius: 14px;
+        width: min(100%, 390px);
+        min-height: 124px;
+        margin-top: 22px;
+        padding: 18px 16px;
+        border-radius: 17px;
     }
-    .faq-contact-callout-copy strong { font-size: 13.5px; }
-    .faq-contact-callout-copy small { font-size: 11px; }
+    .faq-contact-callout-copy strong { font-size: 16px; }
 }
