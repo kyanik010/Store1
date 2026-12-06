@@ -404,3 +404,26 @@ textarea.form-input-modern {
 .contact-quick-help a:hover {
     text-decoration: underline;
 }
+
+
+/* Telegram channel card */
+.icon-wrap-telegram {
+    background: linear-gradient(135deg, #229ED9 0%, #168AC2 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(34, 158, 217, 0.3);
+}
+.status-tag-telegram {
+    background: rgba(34, 158, 217, 0.12);
+    color: #168AC2;
+    border: 1px solid rgba(34, 158, 217, 0.3);
+}
+.btn-action-telegram {
+    background: linear-gradient(135deg, #229ED9 0%, #168AC2 100%);
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(34, 158, 217, 0.28);
+    cursor: default;
+}
+.btn-action-telegram:hover {
+    color: #FFFFFF !important;
+    background: linear-gradient(135deg, #229ED9 0%, #168AC2 100%);
+}
