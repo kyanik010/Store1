@@ -84,11 +84,11 @@ function sonix_wc_build_drawer_payload() {
 					</div>
 					<div class="cart-drawer-item-actions">
 						<div class="cart-drawer-stepper">
-							<button type="button" class="drawer-stepper-btn" onclick="updateCartDrawerQty('<?php echo esc_attr( $cart_item_key ); ?>', <?php echo esc_attr( $qty - 1 ); ?>)" aria-label="إنقاص الكمية">−</button>
+							<button type="button" class="drawer-stepper-btn" data-cart-key="<?php echo esc_attr( $cart_item_key ); ?>" data-qty="<?php echo esc_attr( $qty - 1 ); ?>" onclick="updateCartDrawerQty(this.getAttribute('data-cart-key'), Number(this.getAttribute('data-qty')))" aria-label="إنقاص الكمية">−</button>
 							<span class="drawer-stepper-qty"><?php echo esc_html( $qty ); ?></span>
-							<button type="button" class="drawer-stepper-btn" onclick="updateCartDrawerQty('<?php echo esc_attr( $cart_item_key ); ?>', <?php echo esc_attr( $qty + 1 ); ?>)" aria-label="زيادة الكمية">+</button>
+							<button type="button" class="drawer-stepper-btn" data-cart-key="<?php echo esc_attr( $cart_item_key ); ?>" data-qty="<?php echo esc_attr( $qty + 1 ); ?>" onclick="updateCartDrawerQty(this.getAttribute('data-cart-key'), Number(this.getAttribute('data-qty')))" aria-label="زيادة الكمية">+</button>
 						</div>
-						<button type="button" class="cart-drawer-trash-btn" onclick="removeCartDrawerItem('<?php echo esc_attr( $cart_item_key ); ?>')" title="حذف من السلة">
+						<button type="button" class="cart-drawer-trash-btn" data-cart-key="<?php echo esc_attr( $cart_item_key ); ?>" onclick="removeCartDrawerItem(this.getAttribute('data-cart-key'))" title="حذف من السلة">
 							<i class="fas fa-trash-alt"></i>
 						</button>
 					</div>
@@ -110,16 +110,36 @@ function sonix_wc_build_drawer_payload() {
 	$wa_lines[] = 'الإجمالي النهائي: ' . number_format( $grand_total, 2, '.', '' ) . ' ر.س';
 	$wa_url     = 'https://wa.me/' . sonix_get_wa_number() . '?text=' . rawurlencode( implode( "\n", $wa_lines ) );
 
-	// Query active public WooCommerce coupons to display quick pills if available
-	$available_coupons = get_posts(
+	// Query active public WooCommerce coupons and exclude expired or usage-exhausted ones
+	$raw_coupons = get_posts(
 		array(
 			'post_type'      => 'shop_coupon',
 			'post_status'    => 'publish',
-			'posts_per_page' => 3,
+			'posts_per_page' => 20,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
+			'no_found_rows'  => true,
 		)
 	);
+	$available_coupons = array();
+	foreach ( $raw_coupons as $cpost ) {
+		$coupon_obj = new WC_Coupon( $cpost->ID );
+		if ( '' === trim( (string) $coupon_obj->get_code() ) ) {
+			continue;
+		}
+		$expires = $coupon_obj->get_date_expires();
+		if ( $expires && $expires->getTimestamp() < time() ) {
+			continue;
+		}
+		$usage_limit = (int) $coupon_obj->get_usage_limit();
+		if ( $usage_limit > 0 && (int) $coupon_obj->get_usage_count() >= $usage_limit ) {
+			continue;
+		}
+		$available_coupons[] = $coupon_obj;
+		if ( count( $available_coupons ) >= 3 ) {
+			break;
+		}
+	}
 	?>
 
 	<div class="cart-drawer-coupon-box">
@@ -127,7 +147,7 @@ function sonix_wc_build_drawer_payload() {
 			<?php foreach ( $applied_coupons as $code ) : ?>
 				<div class="cart-drawer-coupon-applied">
 					<span class="coupon-tag-applied"><i class="fas fa-check-circle"></i> تم تطبيق كود: <strong><?php echo esc_html( strtoupper( $code ) ); ?></strong></span>
-					<button type="button" class="btn-remove-coupon" onclick="removeCartDrawerCoupon('<?php echo esc_attr( $code ); ?>')">إزالة</button>
+					<button type="button" class="btn-remove-coupon" data-coupon-code="<?php echo esc_attr( $code ); ?>" onclick="removeCartDrawerCoupon(this.getAttribute('data-coupon-code'))">إزالة</button>
 				</div>
 			<?php endforeach; ?>
 		<?php else : ?>
@@ -140,14 +160,13 @@ function sonix_wc_build_drawer_payload() {
 					<div class="available-coupons-hdr"><i class="fas fa-tags"></i><span>كوبونات متاحة للاستخدام الفوري:</span></div>
 					<div class="available-coupons-pills">
 						<?php
-						foreach ( $available_coupons as $cpost ) :
-							$coupon_obj = new WC_Coupon( $cpost->post_title );
+						foreach ( $available_coupons as $coupon_obj ) :
 							$code_upper = strtoupper( $coupon_obj->get_code() );
 							$amount     = $coupon_obj->get_amount();
 							$ctype      = $coupon_obj->get_discount_type();
 							$desc_lbl   = ( 'percent' === $ctype ) ? 'خصم ' . $amount . '%' : 'خصم ' . $amount . ' ر.س';
 							?>
-							<button type="button" class="av-coupon-chip" onclick="quickApplyDrawerCoupon('<?php echo esc_attr( $code_upper ); ?>')">
+							<button type="button" class="av-coupon-chip" data-coupon-code="<?php echo esc_attr( $code_upper ); ?>" onclick="quickApplyDrawerCoupon(this.getAttribute('data-coupon-code'))">
 								<span class="av-coupon-info">
 									<span class="av-coupon-code"><?php echo esc_html( $code_upper ); ?></span>
 									<span class="av-coupon-discount"><?php echo esc_html( $desc_lbl ); ?></span>
@@ -320,12 +339,22 @@ function sonix_ajax_contact_submit() {
 		wp_send_json_error( array( 'message' => 'يرجى تعبئة الاسم والبريد الإلكتروني الصحيح ونص الرسالة.' ) );
 	}
 
-	$to      = sanitize_email( sonix_get_option( 'sonix_support_email', get_option( 'admin_email' ) ) );
+	$to = sanitize_email( sonix_get_option( 'sonix_support_email', get_option( 'admin_email' ) ) );
+	if ( empty( $to ) || ! is_email( $to ) ) {
+		$to = sanitize_email( get_option( 'admin_email' ) );
+	}
+	if ( empty( $to ) || ! is_email( $to ) ) {
+		wp_send_json_error( array( 'message' => 'تعذر العثور على بريد الدعم الفني المستلم، يرجى التواصل معنا عبر واتساب.' ) );
+	}
+
 	$subject = sprintf( '[SONIX] رسالة تواصل جديدة: %s (%s)', $name, $type );
 	$body    = "الاسم: {$name}\nالبريد: {$email}\nالواتساب: {$whatsapp}\nنوع الاستفسار: {$type}\n\nالرسالة:\n{$message}\n";
 	$headers = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
 
-	wp_mail( $to, $subject, $body, $headers );
+	$sent = wp_mail( $to, $subject, $body, $headers );
+	if ( ! $sent ) {
+		wp_send_json_error( array( 'message' => 'تعذر إرسال الرسالة عبر البريد الإلكتروني حالياً، يرجى التواصل معنا مباشرة عبر واتساب.' ) );
+	}
 
 	wp_send_json_success( array( 'message' => 'تم استلام رسالتك بنجاح! سيتواصل معك فريق SONIX قريبًا.' ) );
 }

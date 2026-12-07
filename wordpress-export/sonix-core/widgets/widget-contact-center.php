@@ -16,6 +16,12 @@ class SONIX_Widget_Contact_Center extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-contact' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-store-ui', 'sonix-wc-cart-drawer' );
+	}
 
 	protected function register_controls() {
 		$this->start_controls_section(
@@ -140,7 +146,7 @@ class SONIX_Widget_Contact_Center extends \Elementor\Widget_Base {
 					<p>املأ البيانات أدناه وسيقوم فريق الدعم الفني بالرد عليك في أسرع وقت ممكن.</p>
 				</div>
 
-				<form action="#" method="POST" onsubmit="return window.handleContactFormSubmit ? handleContactFormSubmit(this, event) : false;">
+				<form action="#" method="POST" onsubmit="if(typeof window.handleContactFormSubmit==='function'){return window.handleContactFormSubmit(this, event);} event.preventDefault(); var fb=this.querySelector('.sonix-contact-feedback'); if(fb){fb.style.display='block'; fb.style.background='#fef2f2'; fb.style.color='#b91c1c'; fb.style.border='1px solid #fecaca'; fb.textContent='تعذر تحميل نظام الإرسال حالياً، يرجى التواصل معنا مباشرة عبر الواتساب.';} return false;">
 					<div class="form-grid-row">
 						<div class="form-field-group">
 							<label><i class="fas fa-user" style="color:var(--contact-maroon);"></i> الاسم الكامل</label>
@@ -174,6 +180,7 @@ class SONIX_Widget_Contact_Center extends \Elementor\Widget_Base {
 						<span>إرسال الرسالة الآن</span>
 						<i class="fas fa-paper-plane"></i>
 					</button>
+					<div class="sonix-contact-feedback" role="status" aria-live="polite" style="display:none; margin-top:12px; padding:12px 14px; border-radius:10px; font-size:13.5px; font-weight:700;"></div>
 				</form>
 
 				<div class="contact-quick-help">

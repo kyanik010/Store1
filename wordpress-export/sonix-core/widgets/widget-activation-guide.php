@@ -16,6 +16,12 @@ class SONIX_Widget_Activation_Guide extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-activation-guide' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-activation-guide-js' );
+	}
 
 	private function get_default_devices() {
 		$wa = function_exists( 'sonix_get_wa_number' ) ? sonix_get_wa_number() : '966548295936';
@@ -348,7 +354,7 @@ class SONIX_Widget_Activation_Guide extends \Elementor\Widget_Base {
 									<button type="button"
 											class="act-device-card <?php echo $dev['key'] === $first_key ? 'active' : ''; ?>"
 											data-target="<?php echo esc_attr( $dev['key'] ); ?>"
-											onclick="switchGuideTab('<?php echo esc_attr( $dev['key'] ); ?>')">
+											onclick="if(typeof window.switchGuideTab==='function'){window.switchGuideTab(this.getAttribute('data-target'));}">
 										<span class="act-card-icon"><?php echo esc_html( $dev['icon_emoji'] ); ?></span>
 										<span class="act-card-name"><?php echo esc_html( $dev['name'] ); ?></span>
 									</button>

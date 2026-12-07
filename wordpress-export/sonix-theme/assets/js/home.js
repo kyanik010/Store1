@@ -302,12 +302,13 @@
   };
 
   window.toggleServerProductsMobile = function (btn) {
-    var container = btn && btn.closest ? btn.closest('.container') : null;
+    var container = btn && btn.closest ? btn.closest('.server-showcase-section, .container, .elementor-widget-container') : null;
     var grid = container ? container.querySelector('.server-products-grid') : null;
     if (!grid) return;
 
     var expanded = grid.classList.toggle('is-expanded');
     btn.classList.toggle('is-open', expanded);
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 
     var textEl = btn.querySelector('.btn-more-text');
     var moreCount = btn.getAttribute('data-more-count') || '';

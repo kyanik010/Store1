@@ -16,6 +16,12 @@ class SONIX_Widget_Stats_Strip extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-home' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-home-js' );
+	}
 
 	protected function register_controls() {
 		$this->start_controls_section(

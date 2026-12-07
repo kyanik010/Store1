@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
+	private static $categories_cache = null;
+
 	public function get_name() {
 		return 'sonix-server-products-grid';
 	}
@@ -16,8 +18,17 @@ class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-home' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-home-js' );
+	}
 
 	private function get_wc_categories_options() {
+		if ( null !== self::$categories_cache ) {
+			return self::$categories_cache;
+		}
 		$opts = array( '' => __( 'جميع التصنيفات', 'sonix-core' ) );
 		if ( taxonomy_exists( 'product_cat' ) ) {
 			$terms = get_terms(
@@ -32,6 +43,7 @@ class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
 				}
 			}
 		}
+		self::$categories_cache = $opts;
 		return $opts;
 	}
 
@@ -196,21 +208,37 @@ class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
 	}
 
 	protected function render() {
-		$settings = $this->get_settings_for_display();
-		$cat_slug = ! empty( $settings['custom_category_slug'] ) ? sanitize_title( $settings['custom_category_slug'] ) : sanitize_title( $settings['category_slug'] );
+		$settings    = $this->get_settings_for_display();
+		$custom_slug = isset( $settings['custom_category_slug'] ) ? trim( (string) $settings['custom_category_slug'] ) : '';
+		$select_slug = isset( $settings['category_slug'] ) ? trim( (string) $settings['category_slug'] ) : '';
+		$cat_slug    = '' !== $custom_slug ? sanitize_title( $custom_slug ) : sanitize_title( $select_slug );
+
+		$limit       = isset( $settings['limit'] ) ? max( 1, (int) $settings['limit'] ) : 4;
+		$orderby_key = isset( $settings['orderby'] ) ? sanitize_key( $settings['orderby'] ) : 'menu_order';
+		$order_dir   = ( isset( $settings['order'] ) && 'DESC' === strtoupper( (string) $settings['order'] ) ) ? 'DESC' : 'ASC';
 
 		$args = array(
 			'post_type'      => 'product',
 			'post_status'    => 'publish',
-			'posts_per_page' => max( 1, (int) $settings['limit'] ),
-			'orderby'        => sanitize_key( $settings['orderby'] ),
-			'order'          => 'DESC' === strtoupper( $settings['order'] ) ? 'DESC' : 'ASC',
+			'posts_per_page' => $limit,
+			'order'          => $order_dir,
+			'no_found_rows'  => true,
 		);
 
-		if ( 'price' === $settings['orderby'] ) {
+		if ( 'price' === $orderby_key ) {
 			$args['orderby']  = 'meta_value_num';
 			$args['meta_key'] = '_price';
+		} elseif ( 'menu_order' === $orderby_key ) {
+			$args['orderby'] = array(
+				'menu_order' => $order_dir,
+				'date'       => $order_dir,
+				'ID'         => $order_dir,
+			);
+		} else {
+			$args['orderby'] = $orderby_key;
 		}
+
+		$term_obj = ( '' !== $cat_slug && taxonomy_exists( 'product_cat' ) ) ? get_term_by( 'slug', $cat_slug, 'product_cat' ) : null;
 
 		if ( '' !== $cat_slug ) {
 			$args['tax_query'] = array(
@@ -222,20 +250,26 @@ class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
 			);
 		}
 
-		$query = new WP_Query( $args );
+		$query = class_exists( 'WooCommerce' ) ? new WP_Query( $args ) : null;
 		?>
 		<section class="server-showcase-section" data-aos="fade-up">
 			<div class="container">
 				<?php if ( 'yes' === $settings['show_header'] ) : ?>
 					<?php
+					$header_title = isset( $settings['title'] ) ? trim( (string) $settings['title'] ) : '';
+					if ( '' === $header_title && $term_obj && ! is_wp_error( $term_obj ) ) {
+						$header_title = $term_obj->name;
+					}
 					$header_logo = ! empty( $settings['server_logo']['url'] ) ? $settings['server_logo']['url'] : '';
 					$default_neo = sonix_core_asset_url( 'images/brands/neo-logo.png' );
 					if ( '' !== $cat_slug && ( '' === $header_logo || $header_logo === $default_neo ) ) {
-						$term_obj = get_term_by( 'slug', $cat_slug, 'product_cat' );
 						if ( $term_obj && ! is_wp_error( $term_obj ) ) {
 							$term_thumb_id = get_term_meta( $term_obj->term_id, 'thumbnail_id', true );
 							if ( $term_thumb_id ) {
-								$header_logo = wp_get_attachment_image_url( $term_thumb_id, 'medium' );
+								$term_img = wp_get_attachment_image_url( $term_thumb_id, 'medium' );
+								if ( $term_img ) {
+									$header_logo = $term_img;
+								}
 							}
 						}
 						if ( empty( $header_logo ) || $header_logo === $default_neo ) {
@@ -255,32 +289,37 @@ class SONIX_Widget_Server_Products_Grid extends \Elementor\Widget_Base {
 					<div class="server-showcase-header">
 						<?php if ( ! empty( $header_logo ) ) : ?>
 							<div class="server-showcase-logo-wrap">
-								<img src="<?php echo esc_url( $header_logo ); ?>" alt="<?php echo esc_attr( $settings['title'] ); ?>" class="server-showcase-logo-img">
+								<img src="<?php echo esc_url( $header_logo ); ?>" alt="<?php echo esc_attr( $header_title ); ?>" class="server-showcase-logo-img">
 							</div>
 						<?php endif; ?>
-						<h2 class="server-showcase-title"><?php echo esc_html( $settings['title'] ); ?></h2>
+						<h2 class="server-showcase-title"><?php echo esc_html( $header_title ); ?></h2>
 						<?php if ( ! empty( $settings['subtitle'] ) ) : ?>
 							<p class="server-showcase-sub"><?php echo esc_html( $settings['subtitle'] ); ?></p>
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>
 
-				<?php if ( class_exists( 'WooCommerce' ) && $query->have_posts() ) : ?>
+				<?php if ( class_exists( 'WooCommerce' ) && $query && $query->have_posts() ) : ?>
 					<div class="server-products-grid">
 						<?php
+						$rendered_count = 0;
 						while ( $query->have_posts() ) :
 							$query->the_post();
 							$wc_product = wc_get_product( get_the_ID() );
+							if ( ! $wc_product || ! is_a( $wc_product, 'WC_Product' ) ) {
+								continue;
+							}
 							sonix_core_render_product_card( $wc_product );
+							++$rendered_count;
 						endwhile;
-						$count = (int) $query->post_count;
 						wp_reset_postdata();
+						$hidden_mobile = max( 0, $rendered_count - 2 );
 						?>
 					</div>
-					<?php if ( 'yes' === $settings['show_mobile_more'] && $count > 1 ) : ?>
+					<?php if ( 'yes' === $settings['show_mobile_more'] && $hidden_mobile > 0 ) : ?>
 						<div class="mobile-show-more-wrap">
-							<button type="button" class="btn-mobile-show-more" data-more-count="<?php echo esc_attr( $count - 1 ); ?>" onclick="toggleServerProductsMobile(this)">
-								<span class="btn-more-text">عرض المزيد (<?php echo esc_html( $count - 1 ); ?>)</span>
+							<button type="button" class="btn-mobile-show-more" aria-expanded="false" data-more-count="<?php echo esc_attr( $hidden_mobile ); ?>" onclick="if(typeof window.toggleServerProductsMobile==='function'){window.toggleServerProductsMobile(this);}">
+								<span class="btn-more-text">عرض المزيد (<?php echo esc_html( $hidden_mobile ); ?>)</span>
 								<i class="fas fa-chevron-down btn-more-icon"></i>
 							</button>
 						</div>

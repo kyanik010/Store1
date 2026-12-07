@@ -125,14 +125,14 @@ function sonix_render_creative_product_card( $product ) {
 	$duration      = get_post_meta( $product_id, '_sonix_duration', true );
 	$server_name   = get_post_meta( $product_id, '_sonix_server_name', true );
 	?>
-	<div class="creative-prod-card" onclick="if(!event.target.closest('button, form, a, .downloader-code-pill')) { window.location.href='<?php echo esc_url( $permalink ); ?>'; }" style="cursor: pointer;">
+	<div class="creative-prod-card" data-permalink="<?php echo esc_url( $permalink ); ?>" onclick="if(!event.target.closest('button, form, a, .downloader-code-pill')) { window.location.href=this.getAttribute('data-permalink'); }" style="cursor: pointer;">
 		<div class="card-3d-glare" aria-hidden="true"></div>
 
 		<a href="<?php echo esc_url( $permalink ); ?>" class="creative-prod-thumb" title="<?php echo esc_attr( $title ); ?>">
 			<?php if ( $discount_pct > 0 ) : ?>
 				<div class="creative-badge-tag">وفر <?php echo esc_html( $discount_pct ); ?>%</div>
 			<?php endif; ?>
-			<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?> - SONIX" onerror="this.src='<?php echo esc_url( $fallback_logo ); ?>'">
+			<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?> - SONIX" data-fallback-src="<?php echo esc_url( $fallback_logo ); ?>" onerror="if(this.dataset.fallbackSrc && this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}">
 		</a>
 
 		<div class="creative-prod-body">

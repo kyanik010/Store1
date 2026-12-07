@@ -16,6 +16,12 @@ class SONIX_Widget_Marquee_Bar extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-home' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-store-ui' );
+	}
 
 	protected function register_controls() {
 		$this->start_controls_section(
@@ -126,7 +132,7 @@ class SONIX_Widget_Marquee_Bar extends \Elementor\Widget_Base {
 										<i class="fas fa-tag"></i>
 										<span>
 											<?php echo esc_html( $settings['coupon_prefix'] ); ?>
-											<span class="promo-code" onclick="copyCouponCode('<?php echo esc_attr( $code ); ?>')" title="انقر لنسخ الكود">
+											<span class="promo-code" data-coupon-code="<?php echo esc_attr( $code ); ?>" onclick="if(typeof window.copyCouponCode==='function'){window.copyCouponCode(this.getAttribute('data-coupon-code'));}" title="انقر لنسخ الكود">
 												<?php echo esc_html( $code ); ?> <i class="fas fa-copy"></i>
 											</span>
 											<?php echo esc_html( $settings['coupon_suffix'] ); ?>

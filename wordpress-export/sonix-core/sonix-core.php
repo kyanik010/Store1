@@ -4,6 +4,9 @@
  * Plugin URI: https://github.com/kyanik010/Store1
  * Description: الإضافة التكميلية الرسمية لمتجر SONIX — تضيف 14 عنصر Elementor قابلة للتحرير البصري الكامل وربطها الديناميكي بمنتجات وكوبونات WooCommerce، مع أداة الاستيراد الفوري بنقرة واحدة.
  * Version: 1.0.0
+ * Requires at least: 6.4
+ * Requires PHP: 7.4
+ * WC requires at least: 8.0
  * Author: SONIX
  * Text Domain: sonix-core
  * Requires Plugins: elementor, woocommerce
@@ -18,12 +21,24 @@ define( 'SONIX_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SONIX_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 function sonix_core_asset_url( $relative_path ) {
-	$clean = ltrim( $relative_path, '/' );
-	$theme_file = get_template_directory() . '/assets/' . $clean;
-	if ( file_exists( $theme_file ) ) {
+	$clean = ltrim( (string) $relative_path, '/' );
+
+	$child_file = trailingslashit( get_stylesheet_directory() ) . 'assets/' . $clean;
+	if ( file_exists( $child_file ) ) {
+		return trailingslashit( get_stylesheet_directory_uri() ) . 'assets/' . $clean;
+	}
+
+	$parent_file = trailingslashit( get_template_directory() ) . 'assets/' . $clean;
+	if ( file_exists( $parent_file ) ) {
 		return trailingslashit( get_template_directory_uri() ) . 'assets/' . $clean;
 	}
-	return trailingslashit( get_stylesheet_directory_uri() ) . 'assets/' . $clean;
+
+	$plugin_file = SONIX_CORE_PATH . 'assets/' . $clean;
+	if ( file_exists( $plugin_file ) ) {
+		return SONIX_CORE_URL . 'assets/' . $clean;
+	}
+
+	return trailingslashit( get_template_directory_uri() ) . 'assets/' . $clean;
 }
 
 /**

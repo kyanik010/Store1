@@ -16,6 +16,9 @@ class SONIX_Widget_About_Sections extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-about' );
+	}
 
 	protected function register_controls() {
 		$this->start_controls_section(

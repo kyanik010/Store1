@@ -91,7 +91,7 @@ if ( ! $rendered_el ) :
 						<div class="top-bar-group"<?php echo 1 === $g ? ' aria-hidden="true"' : ''; ?>>
 							<div class="top-bar-item highlight-item">
 								<i class="fas fa-tag"></i>
-								<span>كود الخصم: <span class="promo-code" onclick="copyCouponCode('IPTV10')" title="انقر لنسخ الكود">IPTV10 <i class="fas fa-copy"></i></span> خصم 10% فوري</span>
+								<span>كود الخصم: <span class="promo-code" data-coupon-code="IPTV10" onclick="if(typeof window.copyCouponCode==='function'){window.copyCouponCode(this.getAttribute('data-coupon-code'));}" title="انقر لنسخ الكود">IPTV10 <i class="fas fa-copy"></i></span> خصم 10% فوري</span>
 							</div>
 							<div class="top-bar-item"><i class="fas fa-bolt"></i><span>تفعيل فوري وآلي خلال ثوانٍ</span></div>
 							<div class="top-bar-item"><i class="fas fa-shield-alt"></i><span>ضمان ذهبي شامل طوال فترة الاشتراك</span></div>
@@ -130,7 +130,7 @@ if ( ! $rendered_el ) :
 							 data-url="<?php echo esc_url( $srv_url ); ?>"
 							 title="<?php echo esc_attr( $srv['name'] ); ?>">
 							<div class="osma-logo-display">
-								<img src="<?php echo esc_url( $srv['logo'] ); ?>" alt="<?php echo esc_attr( $srv['name'] ); ?>" class="osma-logo-img" onerror="this.src='<?php echo esc_url( sonix_get_logo_url() ); ?>'">
+								<img src="<?php echo esc_url( $srv['logo'] ); ?>" alt="<?php echo esc_attr( $srv['name'] ); ?>" class="osma-logo-img" data-fallback-src="<?php echo esc_url( sonix_get_logo_url() ); ?>" onerror="if(this.dataset.fallbackSrc && this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}">
 							</div>
 						</div>
 					<?php endforeach; ?>
@@ -155,12 +155,26 @@ if ( ! $rendered_el ) :
 	<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 		<?php foreach ( $servers as $srv ) : ?>
 			<?php
+			$term_obj      = taxonomy_exists( 'product_cat' ) ? get_term_by( 'slug', $srv['slug'], 'product_cat' ) : null;
+			$display_title = ( $term_obj && ! is_wp_error( $term_obj ) && '' !== trim( $term_obj->name ) ) ? $term_obj->name : $srv['title'];
+			$display_logo  = $srv['logo'];
+			if ( $term_obj && ! is_wp_error( $term_obj ) ) {
+				$term_thumb_id = get_term_meta( $term_obj->term_id, 'thumbnail_id', true );
+				if ( $term_thumb_id ) {
+					$term_img = wp_get_attachment_image_url( $term_thumb_id, 'medium' );
+					if ( $term_img ) {
+						$display_logo = $term_img;
+					}
+				}
+			}
+
 			$query_args = array(
 				'post_type'      => 'product',
 				'post_status'    => 'publish',
 				'posts_per_page' => 4,
 				'orderby'        => 'menu_order date',
 				'order'          => 'ASC',
+				'no_found_rows'  => true,
 				'tax_query'      => array(
 					array(
 						'taxonomy' => 'product_cat',
@@ -174,33 +188,37 @@ if ( ! $rendered_el ) :
 				wp_reset_postdata();
 				continue;
 			}
-			$count_cards = (int) $srv_products->post_count;
 			?>
 			<section class="server-showcase-section" data-aos="fade-up">
 				<div class="container">
 					<div class="server-showcase-header">
 						<div class="server-showcase-logo-wrap">
-							<img src="<?php echo esc_url( $srv['logo'] ); ?>" alt="<?php echo esc_attr( $srv['title'] ); ?>" class="server-showcase-logo-img">
+							<img src="<?php echo esc_url( $display_logo ); ?>" alt="<?php echo esc_attr( $display_title ); ?>" class="server-showcase-logo-img">
 						</div>
-						<h2 class="server-showcase-title"><?php echo esc_html( $srv['title'] ); ?></h2>
+						<h2 class="server-showcase-title"><?php echo esc_html( $display_title ); ?></h2>
 						<p class="server-showcase-sub"><?php echo esc_html( $srv['sub'] ); ?></p>
 					</div>
 
 					<div class="server-products-grid">
 						<?php
+						$rendered_cards = 0;
 						while ( $srv_products->have_posts() ) :
 							$srv_products->the_post();
 							$wc_product = wc_get_product( get_the_ID() );
-							sonix_render_creative_product_card( $wc_product );
+							if ( $wc_product && is_a( $wc_product, 'WC_Product' ) ) {
+								sonix_render_creative_product_card( $wc_product );
+								++$rendered_cards;
+							}
 						endwhile;
 						wp_reset_postdata();
+						$hidden_mobile = max( 0, $rendered_cards - 2 );
 						?>
 					</div>
 
-					<?php if ( $count_cards > 1 ) : ?>
+					<?php if ( $hidden_mobile > 0 ) : ?>
 						<div class="mobile-show-more-wrap">
-							<button type="button" class="btn-mobile-show-more" data-more-count="<?php echo esc_attr( max( 1, $count_cards - 1 ) ); ?>" onclick="toggleServerProductsMobile(this)">
-								<span class="btn-more-text">عرض المزيد (<?php echo esc_html( max( 1, $count_cards - 1 ) ); ?>)</span>
+							<button type="button" class="btn-mobile-show-more" aria-expanded="false" data-more-count="<?php echo esc_attr( $hidden_mobile ); ?>" onclick="if(typeof window.toggleServerProductsMobile==='function'){window.toggleServerProductsMobile(this);}">
+								<span class="btn-more-text">عرض المزيد (<?php echo esc_html( $hidden_mobile ); ?>)</span>
 								<i class="fas fa-chevron-down btn-more-icon"></i>
 							</button>
 						</div>
@@ -264,6 +282,7 @@ if ( ! $rendered_el ) :
 				'posts_per_page' => 10,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
+				'no_found_rows'  => true,
 			)
 		);
 		if ( $latest_query->have_posts() ) :

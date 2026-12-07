@@ -330,6 +330,17 @@
     });
   };
 
+  function setContactInlineFeedback(form, msg, isError) {
+    var fb = form ? form.querySelector('.sonix-contact-feedback') : null;
+    if (fb) {
+      fb.style.display = 'block';
+      fb.style.background = isError ? '#fef2f2' : '#ecfdf5';
+      fb.style.color = isError ? '#b91c1c' : '#047857';
+      fb.style.border = isError ? '1px solid #fecaca' : '1px solid #a7f3d0';
+      fb.textContent = msg;
+    }
+  }
+
   window.handleContactFormSubmit = function (form, event) {
     if (event) event.preventDefault();
     if (!form) return false;
@@ -352,15 +363,21 @@
       .then(function (res) {
         if (submitBtn) submitBtn.disabled = false;
         if (res && res.success) {
-          window.showStoreToast(res.data && res.data.message ? res.data.message : 'تم إرسال رسالتك بنجاح! سيتواصل معك فريق SONIX قريبًا.');
+          var okMsg = res.data && res.data.message ? res.data.message : 'تم إرسال رسالتك بنجاح! سيتواصل معك فريق SONIX قريبًا.';
+          window.showStoreToast(okMsg);
+          setContactInlineFeedback(form, okMsg, false);
           if (typeof form.reset === 'function') form.reset();
         } else {
-          window.showStoreToast(res && res.data && res.data.message ? res.data.message : 'يرجى التحقق من الحقول المطلوبة.', true);
+          var errMsg = res && res.data && res.data.message ? res.data.message : 'يرجى التحقق من الحقول المطلوبة.';
+          window.showStoreToast(errMsg, true);
+          setContactInlineFeedback(form, errMsg, true);
         }
       })
       .catch(function () {
         if (submitBtn) submitBtn.disabled = false;
-        window.showStoreToast('حدث خطأ أثناء إرسال الرسالة، يرجى المحاولة عبر واتساب.', true);
+        var netMsg = 'حدث خطأ أثناء إرسال الرسالة، يرجى المحاولة عبر واتساب.';
+        window.showStoreToast(netMsg, true);
+        setContactInlineFeedback(form, netMsg, true);
       });
 
     return false;

@@ -85,29 +85,39 @@ function sonix_enqueue_assets() {
 	wp_enqueue_style( 'sonix-woocommerce-style', $uri . '/assets/css/woocommerce-sonix.css', array( 'sonix-store-base' ), $ver );
 	wp_enqueue_style( 'sonix-theme-style', get_stylesheet_uri(), array( 'sonix-store-base' ), $ver );
 
-	// Page-specific CSS modules (also loaded in Elementor preview/editor so widgets render 1:1)
-	$is_elementor_preview = isset( $_GET['elementor-preview'] ) || ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode() );
+	// Register page-specific CSS modules so Elementor widgets and page templates load only what is needed
+	wp_register_style( 'sonix-page-home', $uri . '/assets/css/pages/home.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-product', $uri . '/assets/css/pages/product.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-categories', $uri . '/assets/css/pages/categories.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-offers', $uri . '/assets/css/pages/offers.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-activation-guide', $uri . '/assets/css/pages/activation-guide.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-about', $uri . '/assets/css/pages/about.css', array( 'sonix-store-base' ), $ver );
+	wp_register_style( 'sonix-page-contact', $uri . '/assets/css/pages/contact.css', array( 'sonix-store-base' ), $ver );
 
-	if ( is_front_page() || is_home() || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-home', $uri . '/assets/css/pages/home.css', array( 'sonix-store-base' ), $ver );
+	$is_elementor_preview = isset( $_GET['elementor-preview'] ) || ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode() );
+	$is_shop_or_archive   = function_exists( 'is_shop' ) && ( is_shop() || is_product_category() || is_product_tag() || is_search() );
+
+	if ( is_front_page() || is_home() || $is_shop_or_archive || $is_elementor_preview ) {
+		wp_enqueue_style( 'sonix-page-home' );
 	}
 	if ( function_exists( 'is_product' ) && is_product() ) {
-		wp_enqueue_style( 'sonix-page-product', $uri . '/assets/css/pages/product.css', array( 'sonix-store-base' ), $ver );
+		wp_enqueue_style( 'sonix-page-product' );
 	}
-	if ( is_page( 'categories' ) || is_page_template( 'templates/template-fullwidth-elementor.php' ) || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-categories', $uri . '/assets/css/pages/categories.css', array( 'sonix-store-base' ), $ver );
+	if ( is_page( 'categories' ) || $is_elementor_preview ) {
+		wp_enqueue_style( 'sonix-page-categories' );
 	}
 	if ( is_page( 'offers' ) || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-offers', $uri . '/assets/css/pages/offers.css', array( 'sonix-store-base' ), $ver );
+		wp_enqueue_style( 'sonix-page-offers' );
+		wp_enqueue_style( 'sonix-page-home' );
 	}
 	if ( is_page( 'activation-guide' ) || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-activation-guide', $uri . '/assets/css/pages/activation-guide.css', array( 'sonix-store-base' ), $ver );
+		wp_enqueue_style( 'sonix-page-activation-guide' );
 	}
 	if ( is_page( 'about' ) || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-about', $uri . '/assets/css/pages/about.css', array( 'sonix-store-base' ), $ver );
+		wp_enqueue_style( 'sonix-page-about' );
 	}
 	if ( is_page( 'contact' ) || $is_elementor_preview ) {
-		wp_enqueue_style( 'sonix-page-contact', $uri . '/assets/css/pages/contact.css', array( 'sonix-store-base' ), $ver );
+		wp_enqueue_style( 'sonix-page-contact' );
 	}
 
 	// Scripts
@@ -128,37 +138,82 @@ function sonix_enqueue_assets() {
 		)
 	);
 
+	wp_register_script( 'sonix-home-js', $uri . '/assets/js/home.js', array( 'sonix-store-ui' ), $ver, true );
+	wp_register_script( 'sonix-offers-js', $uri . '/assets/js/offers.js', array( 'sonix-store-ui' ), $ver, true );
+	wp_register_script( 'sonix-activation-guide-js', $uri . '/assets/js/activation-guide.js', array( 'sonix-store-ui' ), $ver, true );
+
 	if ( is_front_page() || is_home() || $is_elementor_preview ) {
-		wp_enqueue_script( 'sonix-home-js', $uri . '/assets/js/home.js', array( 'sonix-store-ui' ), $ver, true );
+		wp_enqueue_script( 'sonix-home-js' );
 	}
 	if ( is_page( 'offers' ) || $is_elementor_preview ) {
-		wp_enqueue_script( 'sonix-offers-js', $uri . '/assets/js/offers.js', array(), $ver, true );
+		wp_enqueue_script( 'sonix-offers-js' );
 	}
 	if ( is_page( 'activation-guide' ) || $is_elementor_preview ) {
-		wp_enqueue_script( 'sonix-activation-guide-js', $uri . '/assets/js/activation-guide.js', array(), $ver, true );
+		wp_enqueue_script( 'sonix-activation-guide-js' );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'sonix_enqueue_assets' );
 
 /**
- * Fallback: ensure page-specific CSS loads whenever SONIX Elementor widgets are on any custom page slug.
+ * Fallback: ensure matching page CSS/JS load when SONIX Elementor widgets appear on any custom page slug,
+ * without loading unrelated page bundles.
  */
 function sonix_enqueue_all_page_styles_for_elementor_pages() {
-	if ( is_singular() ) {
-		$post_id = get_queried_object_id();
-		if ( $post_id && get_post_meta( $post_id, '_elementor_edit_mode', true ) === 'builder' ) {
-			$ver = SONIX_THEME_VERSION;
-			$uri = get_template_directory_uri();
-			wp_enqueue_style( 'sonix-page-home', $uri . '/assets/css/pages/home.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_style( 'sonix-page-categories', $uri . '/assets/css/pages/categories.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_style( 'sonix-page-offers', $uri . '/assets/css/pages/offers.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_style( 'sonix-page-activation-guide', $uri . '/assets/css/pages/activation-guide.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_style( 'sonix-page-about', $uri . '/assets/css/pages/about.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_style( 'sonix-page-contact', $uri . '/assets/css/pages/contact.css', array( 'sonix-store-base' ), $ver );
-			wp_enqueue_script( 'sonix-home-js', $uri . '/assets/js/home.js', array( 'sonix-store-ui' ), $ver, true );
-			wp_enqueue_script( 'sonix-offers-js', $uri . '/assets/js/offers.js', array(), $ver, true );
-			wp_enqueue_script( 'sonix-activation-guide-js', $uri . '/assets/js/activation-guide.js', array(), $ver, true );
+	if ( ! is_singular() ) {
+		return;
+	}
+	$post_id = get_queried_object_id();
+	if ( ! $post_id || 'builder' !== get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
+		return;
+	}
+
+	$raw_data = (string) get_post_meta( $post_id, '_elementor_data', true );
+	if ( '' === $raw_data ) {
+		return;
+	}
+
+	$home_widgets = array(
+		'sonix-hero-banner',
+		'sonix-marquee-bar',
+		'sonix-server-carousel-3d',
+		'sonix-server-products-grid',
+		'sonix-how-to-buy',
+		'sonix-stats-strip',
+		'sonix-coverflow-showcase',
+		'sonix-testimonials',
+		'sonix-faq-accordion',
+	);
+
+	foreach ( $home_widgets as $w ) {
+		if ( false !== strpos( $raw_data, $w ) ) {
+			wp_enqueue_style( 'sonix-page-home' );
+			break;
 		}
+	}
+
+	if ( false !== strpos( $raw_data, 'sonix-server-carousel-3d' )
+		|| false !== strpos( $raw_data, 'sonix-server-products-grid' )
+		|| false !== strpos( $raw_data, 'sonix-coverflow-showcase' )
+		|| false !== strpos( $raw_data, 'sonix-stats-strip' ) ) {
+		wp_enqueue_script( 'sonix-home-js' );
+	}
+	if ( false !== strpos( $raw_data, 'sonix-categories-grid' ) ) {
+		wp_enqueue_style( 'sonix-page-categories' );
+	}
+	if ( false !== strpos( $raw_data, 'sonix-offers-tabs' ) ) {
+		wp_enqueue_style( 'sonix-page-offers' );
+		wp_enqueue_style( 'sonix-page-home' );
+		wp_enqueue_script( 'sonix-offers-js' );
+	}
+	if ( false !== strpos( $raw_data, 'sonix-activation-guide' ) ) {
+		wp_enqueue_style( 'sonix-page-activation-guide' );
+		wp_enqueue_script( 'sonix-activation-guide-js' );
+	}
+	if ( false !== strpos( $raw_data, 'sonix-about-sections' ) ) {
+		wp_enqueue_style( 'sonix-page-about' );
+	}
+	if ( false !== strpos( $raw_data, 'sonix-contact-center' ) ) {
+		wp_enqueue_style( 'sonix-page-contact' );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'sonix_enqueue_all_page_styles_for_elementor_pages', 20 );

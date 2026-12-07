@@ -69,7 +69,7 @@ while ( have_posts() ) :
 
 		<div class="product-details-grid" data-aos="fade-up">
 			<div class="prod-gallery">
-				<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" onerror="this.src='<?php echo esc_url( sonix_get_logo_url() ); ?>'">
+				<img src="<?php echo esc_url( $image_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" data-fallback-src="<?php echo esc_url( sonix_get_logo_url() ); ?>" onerror="if(this.dataset.fallbackSrc && this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}">
 			</div>
 
 			<div class="prod-info-box">

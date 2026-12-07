@@ -16,6 +16,12 @@ class SONIX_Widget_Coverflow_Showcase extends \Elementor\Widget_Base {
 	public function get_categories() {
 		return array( 'sonix-elements' );
 	}
+	public function get_style_depends() {
+		return array( 'sonix-page-home' );
+	}
+	public function get_script_depends() {
+		return array( 'sonix-home-js' );
+	}
 
 	protected function register_controls() {
 		$this->start_controls_section(
@@ -77,6 +83,7 @@ class SONIX_Widget_Coverflow_Showcase extends \Elementor\Widget_Base {
 			'posts_per_page' => max( 3, (int) $settings['count'] ),
 			'orderby'        => 'date',
 			'order'          => 'DESC',
+			'no_found_rows'  => true,
 		);
 
 		if ( 'on_sale' === $settings['source'] && function_exists( 'wc_get_product_ids_on_sale' ) ) {
@@ -113,6 +120,9 @@ class SONIX_Widget_Coverflow_Showcase extends \Elementor\Widget_Base {
 								while ( $query->have_posts() ) :
 									$query->the_post();
 									$wc_product = wc_get_product( get_the_ID() );
+									if ( ! $wc_product || ! is_a( $wc_product, 'WC_Product' ) ) {
+										continue;
+									}
 									?>
 									<div class="prod-coverflow-slide" data-index="<?php echo esc_attr( $idx ); ?>">
 										<?php sonix_core_render_product_card( $wc_product ); ?>

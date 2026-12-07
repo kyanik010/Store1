@@ -148,16 +148,70 @@
     var wasActive = item.classList.contains('active');
     document.querySelectorAll('.faq-item').forEach(function (i) {
       i.classList.remove('active');
+      var qBtn = i.querySelector('.faq-q');
+      if (qBtn) qBtn.setAttribute('aria-expanded', 'false');
     });
     if (!wasActive) {
       item.classList.add('active');
+      if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', 'true');
     }
   };
 
+  function showContactFeedback(form, msg, isError) {
+    if (typeof window.showStoreToast === 'function') {
+      window.showStoreToast(msg, isError);
+    }
+    var fb = form ? form.querySelector('.sonix-contact-feedback') : null;
+    if (fb) {
+      fb.style.display = 'block';
+      fb.style.background = isError ? '#fef2f2' : '#ecfdf5';
+      fb.style.color = isError ? '#b91c1c' : '#047857';
+      fb.style.border = isError ? '1px solid #fecaca' : '1px solid #a7f3d0';
+      fb.textContent = msg;
+    }
+  }
+
   window.handleContactFormSubmit = function (form, event) {
     if (event) event.preventDefault();
-    notifyToast('تم استلام رسالتك بنجاح! سيتم مراجعة رسالتك من فريق SONIX.');
-    if (form && typeof form.reset === 'function') form.reset();
+    if (!form) return false;
+
+    var cfg = window.SONIX_WP || {};
+    if (!cfg.ajax_url) {
+      showContactFeedback(form, 'خدمة إرسال النموذج غير متاحة حالياً، يرجى التواصل معنا مباشرة عبر واتساب.', true);
+      return false;
+    }
+
+    var submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    var fd = new FormData();
+    fd.append('action', 'sonix_contact_submit');
+    fd.append('nonce', cfg.nonce || '');
+    ['contact_name', 'contact_email', 'contact_whatsapp', 'contact_type', 'contact_message'].forEach(function (field) {
+      var el = form.querySelector('[name="' + field + '"]');
+      fd.append(field, el ? el.value : '');
+    });
+
+    fetch(cfg.ajax_url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      body: fd
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (res && res.success) {
+          showContactFeedback(form, res.data && res.data.message ? res.data.message : 'تم إرسال رسالتك بنجاح! سيتواصل معك فريق SONIX قريبًا.', false);
+          if (typeof form.reset === 'function') form.reset();
+        } else {
+          showContactFeedback(form, res && res.data && res.data.message ? res.data.message : 'تعذر إرسال الرسالة، يرجى التحقق من الحقول المطلوبة.', true);
+        }
+      })
+      .catch(function () {
+        if (submitBtn) submitBtn.disabled = false;
+        showContactFeedback(form, 'حدث خطأ أثناء إرسال الرسالة، يرجى المحاولة عبر واتساب.', true);
+      });
+
     return false;
   };
 
