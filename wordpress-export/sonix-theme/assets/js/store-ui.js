@@ -3,9 +3,34 @@
 
   var THEME_KEY = 'sonix_store_theme';
 
-  if (window.AOS && typeof window.AOS.init === 'function') {
-    window.AOS.init({ once: true, duration: 650, offset: 60 });
+  function initSonixAosSafe() {
+    if (window.AOS && typeof window.AOS.init === 'function') {
+      document.documentElement.classList.add('sonix-aos-ready');
+      window.AOS.init({ once: true, duration: 600, offset: 30 });
+      setTimeout(function () {
+        document.querySelectorAll('[data-aos]').forEach(function (el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 120) {
+            el.classList.add('aos-animate');
+          }
+        });
+        if (window.AOS && typeof window.AOS.refresh === 'function') {
+          window.AOS.refresh();
+        }
+      }, 350);
+    }
   }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSonixAosSafe);
+  } else {
+    initSonixAosSafe();
+  }
+  window.addEventListener('load', function () {
+    if (window.AOS && typeof window.AOS.refreshHard === 'function') {
+      window.AOS.refreshHard();
+    }
+  });
 
   function updateDrawerThemeLabel() {
     var label = document.getElementById('drawerThemeLabel');

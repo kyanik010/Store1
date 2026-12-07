@@ -208,3 +208,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Safety: never leave sections invisible at opacity:0 */
+html:not(.sonix-aos-ready) [data-aos],
+.elementor-editor-active [data-aos],
+.elementor-editor-preview [data-aos],
+[data-aos].aos-animate {
+  opacity: 1 !important;
+  transform: none !important;
+}

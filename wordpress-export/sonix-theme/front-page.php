@@ -8,19 +8,28 @@
 
 get_header();
 
-$post_id           = get_queried_object_id();
-$el_mode           = $post_id ? get_post_meta( $post_id, '_elementor_edit_mode', true ) : '';
-$el_data_raw       = $post_id ? get_post_meta( $post_id, '_elementor_data', true ) : '';
-$is_el_preview     = isset( $_GET['elementor-preview'] ) || ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode() );
-$has_el_content    = ! empty( $el_data_raw ) && '[]' !== trim( (string) $el_data_raw );
-$is_elementor_page = is_singular() && 'builder' === $el_mode && ( $has_el_content || $is_el_preview );
+$post_id        = get_queried_object_id();
+$el_mode        = $post_id ? get_post_meta( $post_id, '_elementor_edit_mode', true ) : '';
+$el_data_raw    = $post_id ? get_post_meta( $post_id, '_elementor_data', true ) : '';
+$el_decoded     = is_string( $el_data_raw ) ? json_decode( $el_data_raw, true ) : null;
+$has_el_data    = is_array( $el_decoded ) && count( $el_decoded ) > 0;
+$is_el_preview  = isset( $_GET['elementor-preview'] ) || ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode() );
+$rendered_el    = false;
 
-if ( $is_elementor_page ) :
+if ( is_singular() && 'builder' === $el_mode && ( $has_el_data || $is_el_preview ) ) :
+	ob_start();
 	while ( have_posts() ) :
 		the_post();
 		the_content();
 	endwhile;
-else :
+	$el_html = ob_get_clean();
+	if ( $is_el_preview || '' !== trim( wp_strip_all_tags( $el_html, true ) ) || false !== strpos( $el_html, '<img' ) || false !== strpos( $el_html, '<section' ) ) :
+		echo $el_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$rendered_el = true;
+	endif;
+endif;
+
+if ( ! $rendered_el ) :
 	$shop_url = sonix_get_products_page_url();
 	$servers  = array(
 		array(

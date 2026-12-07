@@ -22,6 +22,29 @@ class SONIX_Setup_Importer {
 	private function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 		add_action( 'admin_post_sonix_run_import', array( $this, 'handle_import_request' ) );
+		add_action( 'admin_notices', array( $this, 'maybe_show_setup_notice' ) );
+	}
+
+	public function maybe_show_setup_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( isset( $_GET['page'] ) && 'sonix-setup' === $_GET['page'] ) {
+			return;
+		}
+		if ( get_option( 'sonix_import_completed' ) ) {
+			return;
+		}
+		$setup_url = admin_url( 'admin.php?page=sonix-setup' );
+		?>
+		<div class="notice notice-info is-dismissible" dir="rtl" style="padding:14px 18px; border-right:4px solid #c0392b;">
+			<p style="font-size:14px; margin:0 0 8px;">
+				<strong>متجر SONIX جاهز للتشغيل!</strong>
+				لتعبئة الصفحة الرئيسية بالأقسام والمنتجات الـ 16 تلقائياً:
+			</p>
+			<a href="<?php echo esc_url( $setup_url ); ?>" class="button button-primary">فتح صفحة استيراد متجر SONIX</a>
+		</div>
+		<?php
 	}
 
 	public function add_admin_menu() {
@@ -141,10 +164,11 @@ class SONIX_Setup_Importer {
 			'pages'      => 0,
 		);
 
-		// 1. Set currency to SAR
+		// 1. Set currency to SAR & publish store
 		if ( class_exists( 'WooCommerce' ) ) {
 			update_option( 'woocommerce_currency', 'SAR' );
 			update_option( 'woocommerce_currency_pos', 'right_space' );
+			update_option( 'woocommerce_coming_soon', 'no' );
 		}
 
 		// 2. Create Elementor-powered Store Pages FIRST so layout is never lost to timeouts
@@ -204,33 +228,13 @@ class SONIX_Setup_Importer {
 				if ( file_exists( $tpl_path ) ) {
 					$tpl_json = json_decode( file_get_contents( $tpl_path ), true );
 					if ( ! empty( $tpl_json['content'] ) ) {
+						$el_json = wp_json_encode( $tpl_json['content'], JSON_UNESCAPED_UNICODE );
 						update_post_meta( $page_id, '_wp_page_template', 'templates/template-fullwidth-elementor.php' );
 						update_post_meta( $page_id, '_elementor_edit_mode', 'builder' );
 						update_post_meta( $page_id, '_elementor_template_type', 'wp-page' );
 						update_post_meta( $page_id, '_elementor_version', $el_version );
-
-						$saved_via_api = false;
-						if ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance && \Elementor\Plugin::$instance->documents ) {
-							$document = \Elementor\Plugin::$instance->documents->get( $page_id, false );
-							if ( $document ) {
-								$document->save(
-									array(
-										'elements' => $tpl_json['content'],
-										'settings' => array(
-											'template'    => 'templates/template-fullwidth-elementor.php',
-											'post_status' => 'publish',
-										),
-									)
-								);
-								$saved_via_api = true;
-							}
-						}
-
-						$existing_el = get_post_meta( $page_id, '_elementor_data', true );
-						if ( ! $saved_via_api || empty( $existing_el ) || '[]' === trim( (string) $existing_el ) ) {
-							$el_json = wp_json_encode( $tpl_json['content'], JSON_UNESCAPED_UNICODE );
-							update_post_meta( $page_id, '_elementor_data', wp_slash( $el_json ) );
-						}
+						update_post_meta( $page_id, '_elementor_data', wp_slash( $el_json ) );
+						delete_post_meta( $page_id, '_elementor_css' );
 					}
 				}
 				++$summary['pages'];
@@ -349,6 +353,8 @@ class SONIX_Setup_Importer {
 				++$summary['coupons'];
 			}
 		}
+
+		update_option( 'sonix_import_completed', 1 );
 
 		if ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance && \Elementor\Plugin::$instance->files_manager ) {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
