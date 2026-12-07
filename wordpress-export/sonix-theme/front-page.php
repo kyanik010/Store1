@@ -8,7 +8,12 @@
 
 get_header();
 
-$is_elementor_page = is_singular() && get_post_meta( get_the_ID(), '_elementor_edit_mode', true ) === 'builder';
+$post_id           = get_queried_object_id();
+$el_mode           = $post_id ? get_post_meta( $post_id, '_elementor_edit_mode', true ) : '';
+$el_data_raw       = $post_id ? get_post_meta( $post_id, '_elementor_data', true ) : '';
+$is_el_preview     = isset( $_GET['elementor-preview'] ) || ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance->preview && \Elementor\Plugin::$instance->preview->is_preview_mode() );
+$has_el_content    = ! empty( $el_data_raw ) && '[]' !== trim( (string) $el_data_raw );
+$is_elementor_page = is_singular() && 'builder' === $el_mode && ( $has_el_content || $is_el_preview );
 
 if ( $is_elementor_page ) :
 	while ( have_posts() ) :

@@ -83,7 +83,9 @@ class SONIX_Setup_Importer {
 		);
 
 		if ( ! is_wp_error( $attach_id ) && $attach_id > 0 ) {
+			add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 999 );
 			$attach_data = wp_generate_attachment_metadata( $attach_id, $dest_file );
+			remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 999 );
 			wp_update_attachment_metadata( $attach_id, $attach_data );
 			update_post_meta( $attach_id, '_sonix_source_asset', $rel );
 			return (int) $attach_id;
@@ -91,11 +93,46 @@ class SONIX_Setup_Importer {
 		return 0;
 	}
 
+	private function find_existing_store_page( $slug, $title ) {
+		$page = get_page_by_path( $slug );
+		if ( $page ) {
+			return $page;
+		}
+		if ( 'home' === $slug && 'page' === get_option( 'show_on_front' ) ) {
+			$front_id = (int) get_option( 'page_on_front' );
+			if ( $front_id > 0 ) {
+				$front_post = get_post( $front_id );
+				if ( $front_post && 'page' === $front_post->post_type && 'trash' !== $front_post->post_status ) {
+					return $front_post;
+				}
+			}
+		}
+		$by_title = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => array( 'publish', 'draft', 'private' ),
+				'title'          => $title,
+				'posts_per_page' => 1,
+			)
+		);
+		if ( ! empty( $by_title ) ) {
+			return $by_title[0];
+		}
+		return null;
+	}
+
 	public function handle_import_request() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'غير مصرح لك بهذا الإجراء.', 'sonix-core' ) );
 		}
 		check_admin_referer( 'sonix_import_action', 'sonix_import_nonce' );
+
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		}
+		if ( function_exists( 'wp_raise_memory_limit' ) ) {
+			wp_raise_memory_limit( 'admin' );
+		}
 
 		$summary = array(
 			'categories' => 0,
@@ -110,7 +147,102 @@ class SONIX_Setup_Importer {
 			update_option( 'woocommerce_currency_pos', 'right_space' );
 		}
 
-		// 2. Import WooCommerce Categories & Products
+		// 2. Create Elementor-powered Store Pages FIRST so layout is never lost to timeouts
+		$pages_map = array(
+			'home' => array(
+				'title' => 'الرئيسية',
+				'tpl'   => 'home.json',
+			),
+			'categories' => array(
+				'title' => 'الأقسام والتصنيفات',
+				'tpl'   => 'categories.json',
+			),
+			'offers' => array(
+				'title' => 'العروض والخصومات',
+				'tpl'   => 'offers.json',
+			),
+			'activation-guide' => array(
+				'title' => 'دليل التفعيل',
+				'tpl'   => 'activation-guide.json',
+			),
+			'about' => array(
+				'title' => 'من نحن',
+				'tpl'   => 'about.json',
+			),
+			'contact' => array(
+				'title' => 'تواصل معنا',
+				'tpl'   => 'contact.json',
+			),
+			'faq' => array(
+				'title' => 'الأسئلة الشائعة',
+				'tpl'   => 'faq.json',
+			),
+		);
+
+		$created_page_ids = array();
+		$el_version       = defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : '3.24.0';
+
+		foreach ( $pages_map as $slug => $pcfg ) {
+			$existing_page = $this->find_existing_store_page( $slug, $pcfg['title'] );
+			$page_args     = array(
+				'post_title'   => $pcfg['title'],
+				'post_name'    => $slug,
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '',
+			);
+			if ( $existing_page ) {
+				$page_args['ID'] = $existing_page->ID;
+				$page_id         = wp_update_post( $page_args );
+			} else {
+				$page_id = wp_insert_post( $page_args );
+			}
+
+			if ( $page_id && ! is_wp_error( $page_id ) ) {
+				$created_page_ids[ $slug ] = (int) $page_id;
+				$tpl_path = SONIX_CORE_PATH . 'data/elementor-templates/' . $pcfg['tpl'];
+				if ( file_exists( $tpl_path ) ) {
+					$tpl_json = json_decode( file_get_contents( $tpl_path ), true );
+					if ( ! empty( $tpl_json['content'] ) ) {
+						update_post_meta( $page_id, '_wp_page_template', 'templates/template-fullwidth-elementor.php' );
+						update_post_meta( $page_id, '_elementor_edit_mode', 'builder' );
+						update_post_meta( $page_id, '_elementor_template_type', 'wp-page' );
+						update_post_meta( $page_id, '_elementor_version', $el_version );
+
+						$saved_via_api = false;
+						if ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance && \Elementor\Plugin::$instance->documents ) {
+							$document = \Elementor\Plugin::$instance->documents->get( $page_id, false );
+							if ( $document ) {
+								$document->save(
+									array(
+										'elements' => $tpl_json['content'],
+										'settings' => array(
+											'template'    => 'templates/template-fullwidth-elementor.php',
+											'post_status' => 'publish',
+										),
+									)
+								);
+								$saved_via_api = true;
+							}
+						}
+
+						$existing_el = get_post_meta( $page_id, '_elementor_data', true );
+						if ( ! $saved_via_api || empty( $existing_el ) || '[]' === trim( (string) $existing_el ) ) {
+							$el_json = wp_json_encode( $tpl_json['content'], JSON_UNESCAPED_UNICODE );
+							update_post_meta( $page_id, '_elementor_data', wp_slash( $el_json ) );
+						}
+					}
+				}
+				++$summary['pages'];
+			}
+		}
+
+		if ( ! empty( $created_page_ids['home'] ) ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_on_front', $created_page_ids['home'] );
+		}
+
+		// 3. Import WooCommerce Categories & Products
 		$seed_file = SONIX_CORE_PATH . 'data/products-seed.json';
 		if ( class_exists( 'WooCommerce' ) && file_exists( $seed_file ) ) {
 			$seed_raw = file_get_contents( $seed_file );
@@ -133,7 +265,7 @@ class SONIX_Setup_Importer {
 				if ( ! $term ) {
 					$created = wp_insert_term( $info['name'], 'product_cat', array( 'slug' => $slug ) );
 					if ( ! is_wp_error( $created ) ) {
-						$tid = (int) $created['term_id'];
+						$tid    = (int) $created['term_id'];
 						$img_id = $this->sideload_theme_asset_image( $info['img'], $info['name'] );
 						if ( $img_id ) {
 							update_term_meta( $tid, 'thumbnail_id', $img_id );
@@ -204,7 +336,7 @@ class SONIX_Setup_Importer {
 				}
 			}
 
-			// 3. Create IPTV10 Coupon if missing
+			// 4. Create IPTV10 Coupon if missing
 			$coupon_id = wc_get_coupon_id_by_code( 'IPTV10' );
 			if ( ! $coupon_id ) {
 				$coupon = new WC_Coupon();
@@ -218,79 +350,7 @@ class SONIX_Setup_Importer {
 			}
 		}
 
-		// 4. Create Elementor-powered Store Pages
-		$pages_map = array(
-			'home' => array(
-				'title' => 'الرئيسية',
-				'tpl'   => 'home.json',
-			),
-			'categories' => array(
-				'title' => 'الأقسام والتصنيفات',
-				'tpl'   => 'categories.json',
-			),
-			'offers' => array(
-				'title' => 'العروض والخصومات',
-				'tpl'   => 'offers.json',
-			),
-			'activation-guide' => array(
-				'title' => 'دليل التفعيل',
-				'tpl'   => 'activation-guide.json',
-			),
-			'about' => array(
-				'title' => 'من نحن',
-				'tpl'   => 'about.json',
-			),
-			'contact' => array(
-				'title' => 'تواصل معنا',
-				'tpl'   => 'contact.json',
-			),
-			'faq' => array(
-				'title' => 'الأسئلة الشائعة',
-				'tpl'   => 'faq.json',
-			),
-		);
-
-		$created_page_ids = array();
-		foreach ( $pages_map as $slug => $pcfg ) {
-			$existing_page = get_page_by_path( $slug );
-			$page_args     = array(
-				'post_title'   => $pcfg['title'],
-				'post_name'    => $slug,
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '',
-			);
-			if ( $existing_page ) {
-				$page_args['ID'] = $existing_page->ID;
-				$page_id         = wp_update_post( $page_args );
-			} else {
-				$page_id = wp_insert_post( $page_args );
-			}
-
-			if ( $page_id && ! is_wp_error( $page_id ) ) {
-				$created_page_ids[ $slug ] = $page_id;
-				$tpl_path = SONIX_CORE_PATH . 'data/elementor-templates/' . $pcfg['tpl'];
-				if ( file_exists( $tpl_path ) ) {
-					$tpl_json = json_decode( file_get_contents( $tpl_path ), true );
-					if ( ! empty( $tpl_json['content'] ) ) {
-						$el_json = wp_json_encode( $tpl_json['content'], JSON_UNESCAPED_UNICODE );
-						update_post_meta( $page_id, '_elementor_data', wp_slash( $el_json ) );
-						update_post_meta( $page_id, '_elementor_edit_mode', 'builder' );
-						update_post_meta( $page_id, '_elementor_template_type', 'wp-page' );
-						update_post_meta( $page_id, '_elementor_version', '3.24.0' );
-						update_post_meta( $page_id, '_wp_page_template', 'templates/template-fullwidth-elementor.php' );
-					}
-				}
-				++$summary['pages'];
-			}
-		}
-
-		if ( ! empty( $created_page_ids['home'] ) ) {
-			update_option( 'show_on_front', 'page' );
-			update_option( 'page_on_front', $created_page_ids['home'] );
-		}
-
-		if ( class_exists( '\Elementor\Plugin' ) ) {
+		if ( class_exists( '\Elementor\Plugin' ) && \Elementor\Plugin::$instance && \Elementor\Plugin::$instance->files_manager ) {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
 		}
 
@@ -313,6 +373,11 @@ class SONIX_Setup_Importer {
 		$has_wc        = class_exists( 'WooCommerce' );
 		$has_elementor = did_action( 'elementor/loaded' ) || class_exists( '\Elementor\Plugin' );
 		$imported      = isset( $_GET['sonix_imported'] );
+		$front_id      = ( 'page' === get_option( 'show_on_front' ) ) ? (int) get_option( 'page_on_front' ) : 0;
+		$front_el_data = $front_id ? get_post_meta( $front_id, '_elementor_data', true ) : '';
+		$front_ready   = $front_id > 0 && ! empty( $front_el_data ) && '[]' !== trim( (string) $front_el_data );
+		$prod_counts   = wp_count_posts( 'product' );
+		$prod_pub      = isset( $prod_counts->publish ) ? (int) $prod_counts->publish : 0;
 		?>
 		<div class="wrap" dir="rtl" style="max-width:860px; margin-top:24px;">
 			<h1><span class="dashicons dashicons-store" style="margin-top:4px;"></span> تجهيز واستيراد متجر SONIX</h1>
@@ -340,14 +405,26 @@ class SONIX_Setup_Importer {
 						<strong>WooCommerce:</strong>
 						<?php echo $has_wc ? '<span style="color:#059669;font-weight:bold;">✓ مفعّل</span>' : '<span style="color:#dc2626;font-weight:bold;">✕ غير مفعّل (يرجى تثبيته وتفعيله أولاً)</span>'; ?>
 					</li>
+					<li>
+						<strong>المنتجات المنشورة:</strong>
+						<span><?php echo esc_html( $prod_pub ); ?> منتج</span>
+					</li>
+					<li>
+						<strong>الصفحة الرئيسية (Elementor):</strong>
+						<?php echo $front_ready ? '<span style="color:#059669;font-weight:bold;">✓ جاهزة وممتلئة بالأقسام</span>' : '<span style="color:#d97706;font-weight:bold;">لم يتم استيرادها بعد — اضغط زر الاستيراد بالأسفل</span>'; ?>
+					</li>
 				</ul>
 
-				<form method="POST" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:16px;">
+				<form method="POST" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
 					<input type="hidden" name="action" value="sonix_run_import">
 					<?php wp_nonce_field( 'sonix_import_action', 'sonix_import_nonce' ); ?>
 					<button type="submit" class="button button-primary button-hero" <?php echo ( ! $has_wc || ! $has_elementor ) ? 'disabled' : ''; ?>>
 						استيراد المنتجات والصفحات وقوالب Elementor الآن
 					</button>
+					<?php if ( $front_ready ) : ?>
+						<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" class="button button-secondary button-hero">معاينة المتجر الآن</a>
+						<a href="<?php echo esc_url( admin_url( 'post.php?post=' . $front_id . '&action=elementor' ) ); ?>" class="button button-secondary button-hero">تحرير الرئيسية بـ Elementor</a>
+					<?php endif; ?>
 				</form>
 			</div>
 		</div>
