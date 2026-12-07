@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحميل حزمة WordPress لمتجر SONIX</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #0f1b2d;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #16243a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 28px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+    }
+    p {
+      margin: 0 0 20px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+    .btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary {
+      background: #c0392b;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .meta {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>تحميل ملفات WordPress لمتجر SONIX</h1>
+    <p>يمكنك تحميل الحزمة الكاملة دفعة واحدة أو تحميل ملف القالب والإضافة بشكل منفصل لرفعها مباشرة من لوحة تحكم WordPress.</p>
+
+    <a class="btn btn-primary" href="/wordpress-export/sonix-wordpress-package.zip" download="sonix-wordpress-package.zip">
+      <span>تحميل الحزمة الكاملة (القالب + الإضافة + القوالب)</span>
+      <span class="meta">16.86 MB</span>
+    </a>
+
+    <a class="btn btn-secondary" href="/wordpress-export/sonix-theme.zip" download="sonix-theme.zip">
+      <span>تحميل القالب الرئيسي (sonix-theme.zip)</span>
+      <span class="meta">16.82 MB</span>
+    </a>
+
+    <a class="btn btn-secondary" href="/wordpress-export/sonix-core.zip" download="sonix-core.zip">
+      <span>تحميل الإضافة التكميلية (sonix-core.zip)</span>
+      <span class="meta">50 KB</span>
+    </a>
+
+    <a class="btn btn-secondary" href="/wordpress-export/woocommerce-seed/sonix-products.csv" download="sonix-products.csv">
+      <span>تحميل ملف منتجات WooCommerce (CSV)</span>
+      <span class="meta">اختياري</span>
+    </a>
+  </div>
+</body>
+</html>

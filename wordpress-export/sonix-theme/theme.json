@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "1240px",
+      "wideSize": "1360px"
+    },
+    "color": {
+      "palette": [
+        {
+          "slug": "sonix-maroon",
+          "color": "#7B1E1E",
+          "name": "أحمر دم الغزال (SONIX Primary)"
+        },
+        {
+          "slug": "sonix-maroon-bright",
+          "color": "#B82C2C",
+          "name": "أحمر سونيكس (Dark Accent)"
+        },
+        {
+          "slug": "sonix-navy",
+          "color": "#0F1B2D",
+          "name": "كحلي ليلي (SONIX Navy)"
+        },
+        {
+          "slug": "sonix-gold",
+          "color": "#D97706",
+          "name": "ذهبي (SONIX Gold)"
+        },
+        {
+          "slug": "sonix-white",
+          "color": "#FFFFFF",
+          "name": "أبيض رسمي"
+        },
+        {
+          "slug": "sonix-slate",
+          "color": "#475569",
+          "name": "رمادي فرعي"
+        },
+        {
+          "slug": "sonix-border",
+          "color": "#E2E8F0",
+          "name": "لون الحدود"
+        }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "fontFamily": "'The Year of Handicrafts', 'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+          "slug": "sonix-primary",
+          "name": "SONIX Primary Arabic"
+        },
+        {
+          "fontFamily": "'Readex Pro', 'Cairo', sans-serif",
+          "slug": "sonix-display",
+          "name": "SONIX Display"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--bg-main, #FFFFFF)",
+      "text": "var(--text-main, #0F1B2D)"
+    },
+    "typography": {
+      "fontFamily": "'The Year of Handicrafts', 'Cairo', 'IBM Plex Sans Arabic', sans-serif"
+    }
+  }
+}

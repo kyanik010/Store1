@@ -1,0 +1,43 @@
+/*
+Theme Name: SONIX IPTV
+Theme URI: https://github.com/kyanik010/Store1
+Author: SONIX
+Author URI: https://wa.me/966548295936
+Description: قالب ووردبريس احترافي لمتجر SONIX لاشتراكات IPTV والخدمات الرقمية — متوافق بالكامل مع Elementor و WooCommerce، ويدعم الثيم الأبيض الرسمي والثيم الليلي الفاخر واللغة العربية RTL.
+Version: 1.0.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: sonix-theme
+Tags: rtl-language-support, e-commerce, woocommerce, elementor, custom-logo, custom-menu, right-sidebar, full-width-template
+*/
+
+/* WordPress & Elementor Base Integration Helpers */
+.wp-caption {
+  max-width: 100%;
+}
+.wp-caption-text {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.screen-reader-text {
+  border: 0;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute !important;
+  width: 1px;
+  word-wrap: normal !important;
+}
+.elementor-page main > .container {
+  max-width: 100%;
+  padding: 0;
+}
+body.elementor-editor-active .store-navbar {
+  position: relative;
+}
